@@ -12,6 +12,7 @@ import { config } from "@fortawesome/fontawesome-svg-core";
 import { faPhone, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 
 import { NAV, CONTACT, SOCIALS } from "@/app/data/navigation";
+import LanguageSwitcher from "@/app/components/layout/LanguageSwitcher";
 import { cn } from "@/app/lib/utils";
 
 config.autoAddCss = false;
@@ -175,7 +176,9 @@ export default function Header() {
           </nav>
 
           {/* CTA + burger */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
+            <LanguageSwitcher />
+
             <Link
               href="/contact-us"
               className="group relative hidden overflow-hidden rounded-full bg-gradient-to-r from-brand-600 to-plum-600 px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_-10px_rgba(43,57,144,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-10px_rgba(224,69,154,0.55)] md:inline-flex"
