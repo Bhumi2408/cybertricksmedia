@@ -6,11 +6,13 @@ import { motion } from "motion/react";
 import { ArrowRight, HelpCircle, Phone, Plus } from "lucide-react";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { PACKAGE_FAQS, PACKAGE_SETS } from "@/app/data/packages";
+import { PACKAGE_FAQS } from "@/app/data/packages";
+// import { PACKAGE_SETS } from "@/app/data/packages"; // used by the price calculator (hidden for now)
 import PackagesBanner from "./PackagesBanner";
 import PricingPlans from "./PricingPlans";
-import PriceCalculator from "./PriceCalculator";
-import { scrollToId } from "./utils";
+// Price calculator hidden for now — un-comment these lines (and the ones below) to bring it back
+// import PriceCalculator from "./PriceCalculator";
+// import { scrollToId } from "./utils";
 
 /* ================= FAQ ================= */
 function PackagesFAQ() {
@@ -132,6 +134,8 @@ function PackagesCTA() {
 /* ================= PAGE ================= */
 export default function PackagesContent() {
   const [setIndex, setSetIndex] = useState(0);
+
+  /* ---- Price calculator (hidden for now) ----
   const [payment, setPayment] = useState("annual");
   const [calc, setCalc] = useState({
     setIndex: 0,
@@ -146,18 +150,15 @@ export default function PackagesContent() {
     setCalc((c) => ({ ...c, setIndex: si, planId, payment }));
     scrollToId("calculator");
   };
+  ---- */
 
   return (
     <>
       <PackagesBanner />
-      <PricingPlans
-        setIndex={setIndex}
-        setSetIndex={setSetIndex}
-        payment={payment}
-        setPayment={setPayment}
-        onCalculate={openCalculator}
-      />
+      <PricingPlans setIndex={setIndex} setSetIndex={setSetIndex} />
+      {/* Price calculator hidden for now
       <PriceCalculator calc={calc} setCalc={setCalc} />
+      */}
       <PackagesFAQ />
       <PackagesCTA />
     </>

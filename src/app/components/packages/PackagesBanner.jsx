@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowRight, BadgeIndianRupee, Calculator, Check, ChevronRight, Layers, TrendingUp } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, ChevronRight, Layers, ListChecks, TrendingUp } from "lucide-react";
+// import { Calculator } from "lucide-react"; // for the price calculator button (hidden for now)
 import { scrollToId } from "./utils";
 
 const PARTICLES = [
@@ -15,7 +16,7 @@ const PARTICLES = [
 
 const CHIPS = [
   { Icon: Layers, label: "20 Annual Packages", cls: "-left-2 top-6", d: 4.5, dir: -14, grad: "from-brand-600 to-plum-600" },
-  { Icon: Calculator, label: "Instant Price Calculator", cls: "-right-2 top-[38%]", d: 5.5, dir: 16, grad: "from-plum-600 to-accent-500" },
+  { Icon: ListChecks, label: "Every Deliverable Listed", cls: "-right-2 top-[38%]", d: 5.5, dir: 16, grad: "from-plum-600 to-accent-500" },
   { Icon: TrendingUp, label: "Leads & Reach Targets", cls: "bottom-8 left-0", d: 5, dir: -12, grad: "from-aqua-500 to-brand-600" },
 ];
 
@@ -92,8 +93,8 @@ export default function PackagesBanner() {
               transition={{ duration: 0.6, delay: 0.12 }}
               className="mt-7 inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.14em] text-aqua-300 backdrop-blur-sm"
             >
-              <BadgeIndianRupee className="size-3.5" />
-              Transparent Pricing · INR · Annual Plans
+              <BadgeCheck className="size-3.5" />
+              Annual Plans · Clear Deliverables
             </motion.span>
 
             <motion.h1
@@ -104,7 +105,7 @@ export default function PackagesBanner() {
             >
               Our Packages.{" "}
               <span className="bg-gradient-to-r from-aqua-300 via-plum-300 to-accent-400 bg-clip-text text-transparent">
-                Pick a Plan. Know the Price.
+                Pick the Plan That Fits.
               </span>
             </motion.h1>
 
@@ -115,8 +116,7 @@ export default function PackagesBanner() {
               className="mt-6 max-w-xl text-[16.5px] leading-relaxed text-white/60"
             >
               360° AI-enabled digital marketing, social media, national SEO and local SEO packages —
-              every deliverable listed, every rupee shown. Compare plans side by side, then work out your
-              exact cost with the price calculator.
+              every deliverable listed. Compare plans side by side and get a quote tailored to your business.
             </motion.p>
 
             {/* Mobile/tablet: banner image after the paragraph */}
@@ -145,12 +145,22 @@ export default function PackagesBanner() {
               </button>
               <button
                 type="button"
+                onClick={() => scrollToId("compare")}
+                className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-white/30 px-7 py-4 text-[15px] font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/10"
+              >
+                <ListChecks className="size-4" />
+                Compare Plans
+              </button>
+              {/* Price calculator hidden for now
+              <button
+                type="button"
                 onClick={() => scrollToId("calculator")}
                 className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-white/30 px-7 py-4 text-[15px] font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/10"
               >
                 <Calculator className="size-4" />
                 Price Calculator
               </button>
+              */}
             </motion.div>
 
             <motion.div

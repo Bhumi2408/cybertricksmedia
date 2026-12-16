@@ -4,7 +4,7 @@ import { PACKAGE_FAQS } from "@/app/data/packages";
 export const metadata = {
   title: "Our Packages & Pricing | Cybertricks Media Pvt Ltd",
   description:
-    "Compare Cybertricks Media's 360° AI-enabled digital marketing, social media, national SEO and local SEO packages. Annual plans with flexible instalments, every deliverable listed, plus an instant price calculator.",
+    "Compare Cybertricks Media's 360° AI-enabled digital marketing, social media, national SEO and local SEO packages. Annual plans with every deliverable listed — compare side by side and get a tailored quote.",
   alternates: { canonical: "https://www.cybertricksmedia.com/our-packages" },
   robots: { index: true, follow: true },
 };
