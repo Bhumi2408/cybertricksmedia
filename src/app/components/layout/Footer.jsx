@@ -139,6 +139,7 @@ const COMPANY_LINKS = [
   { label: "Gallery", href: "/gallery" },
   { label: "Blog", href: "/blog" },
   { label: "Careers", href: "/job-openings" },
+  { label: "Our Packages", href: "/our-packages" },
   { label: "How To Pay", href: "/how-to-pay" },
 ];
 

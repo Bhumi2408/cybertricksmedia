@@ -16,6 +16,7 @@ const STATIC_PAGES = [
   ["press-release", 0.6, "monthly"],
   ["awards-recognition", 0.6, "monthly"],
   ["award-show", 0.6, "monthly"],
+  ["our-packages", 0.8, "monthly"],
   ["job-openings", 0.6, "weekly"],
   ["how-to-pay", 0.4, "yearly"],
   ["privacy-policy", 0.3, "yearly"],

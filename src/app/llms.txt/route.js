@@ -46,6 +46,7 @@ export function GET() {
   lines.push(`- [Success Stories](${SITE_URL}/success-stories)`);
   lines.push(`- [Awards & Recognition](${SITE_URL}/awards-recognition)`);
   lines.push(`- [Award Show](${SITE_URL}/award-show)`);
+  lines.push(`- [Our Packages & Pricing](${SITE_URL}/our-packages)`);
   lines.push(`- [Press Release](${SITE_URL}/press-release)`);
   lines.push(`- [Gallery](${SITE_URL}/gallery)`);
   lines.push(`- [Careers](${SITE_URL}/job-openings)`);

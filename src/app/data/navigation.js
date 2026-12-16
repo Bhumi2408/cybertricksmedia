@@ -22,6 +22,7 @@ export const NAV = [
       { label: "Careers", href: "/job-openings" },
       { label: "Awards", href: "/awards-recognition" },
       { label: "Gallery", href: "/gallery" },
+      { label: "Solutions", href: "/solutions" },
     ],
   },
 
@@ -145,8 +146,6 @@ export const NAV = [
     ],
   },
 
-  { label: "Solutions", href: "/solutions" },
-  
 
   {
     label: "Insights",
@@ -160,10 +159,10 @@ export const NAV = [
       
     ],
   },
-{ label: "How To Pay", href: "/how-to-pay" },
-  // { label: "Packages", href: "/packages" },
+{ label: "Award Show", href: "/award-show" },
+  { label: "Our Packages", href: "/our-packages" },
   { label: "Contact Us", href: "/contact-us" },
-  { label: "Award Show", href: "/award-show" },
+  { label: "How To Pay", href: "/how-to-pay" },
 ];
 
 export const CONTACT = {

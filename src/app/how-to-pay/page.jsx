@@ -1136,8 +1136,7 @@ export default function HowToPayPage() {
                     Payment stuck or need a custom invoice?
                   </h3>
                   <p className="mt-3 max-w-md text-[15px] text-white/70">
-                    Call us on {SUPPORT_PHONE} — someone picks up between 10 AM
-                    and 7 PM, Monday to Saturday.
+                    Call us on <a href="tel:+918287477783" className="font-semibold text-white underline-offset-4 hover:underline">+91 82874 77783</a> or {SUPPORT_PHONE} — someone picks up between 10 AM and 7 PM, Monday to Saturday.
                   </p>
                 </div>
               </div>

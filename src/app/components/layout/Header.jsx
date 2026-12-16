@@ -153,7 +153,7 @@ export default function Header() {
 
           {/* Desktop nav */}
           <nav
-            className="hidden h-full items-center gap-0.5 lg:flex"
+            className="hidden h-full items-center gap-0.5 xl:flex"
             onMouseLeave={leave}
           >
             {NAV.map((item) => (
@@ -181,7 +181,7 @@ export default function Header() {
 
             <Link
               href="/contact-us"
-              className="group relative hidden overflow-hidden rounded-full bg-gradient-to-r from-brand-600 to-plum-600 px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_-10px_rgba(43,57,144,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-10px_rgba(224,69,154,0.55)] md:inline-flex"
+              className="group relative hidden overflow-hidden rounded-full bg-gradient-to-r from-brand-600 to-plum-600 px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_-10px_rgba(43,57,144,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-10px_rgba(224,69,154,0.55)] md:inline-flex xl:hidden 2xl:inline-flex"
             >
               <span className="relative z-10 flex items-center gap-2">
                 Get a Free Quote
@@ -193,7 +193,7 @@ export default function Header() {
             <button
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle menu"
-              className="grid size-11 place-items-center rounded-full border border-line bg-white text-brand-600 transition hover:border-accent-300 hover:text-accent-500 lg:hidden"
+              className="grid size-11 place-items-center rounded-full border border-line bg-white text-brand-600 transition hover:border-accent-300 hover:text-accent-500 xl:hidden"
             >
               {mobileOpen ? (
                 <X className="size-5" />
@@ -236,7 +236,7 @@ function NavButton({ item, active }) {
     <Link
       href={item.href}
       className={cn(
-        "group relative rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors",
+        "group relative rounded-full px-2.5 py-2.5 text-[14.5px] font-medium transition-colors 2xl:px-3",
         active ? "text-brand-600" : "text-ink-soft hover:text-brand-600",
       )}
     >
@@ -253,7 +253,7 @@ function NavButton({ item, active }) {
       </span>
       <span
         className={cn(
-          "absolute inset-x-4 bottom-1 h-[2.5px] origin-left rounded-full bg-gradient-to-r from-brand-600 via-plum-500 to-accent-500 transition-transform duration-300",
+          "absolute inset-x-2.5 bottom-1 h-[2.5px] origin-left rounded-full bg-gradient-to-r from-brand-600 via-plum-500 to-accent-500 transition-transform duration-300",
           active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
         )}
       />
@@ -317,7 +317,7 @@ function MegaPanel({ item, onEnter, onLeave }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute inset-x-0 top-full hidden lg:block"
+      className="absolute inset-x-0 top-full hidden xl:block"
     >
       <div className="mx-auto max-w-[1400px] overflow-hidden rounded-b-3xl border border-line bg-white shadow-[0_35px_90px_-25px_rgba(43,57,144,0.35)]">
         <div className="grid grid-cols-[300px_1fr]">
@@ -474,7 +474,7 @@ function MobileMenu({ onClose }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-40 bg-white lg:hidden"
+      className="fixed inset-0 z-40 bg-white xl:hidden"
     >
       <div className="h-[88px]" />
       <div className="h-[calc(100vh-88px)] overflow-y-auto px-5 pb-28">
