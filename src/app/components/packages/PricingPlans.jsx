@@ -2,12 +2,26 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Check, FileText, Lock, MapPin, Minus, Search, Share2, Sparkles, Unlock } from "lucide-react";
-import { PACKAGE_SETS } from "@/app/data/packages";
+import { ArrowRight, Check, Crown, FileText, Lock, MapPin, Minus, Search, Share2, Sparkles, Unlock } from "lucide-react";
+import { PACKAGE_SETS, PAYMENT_OPTIONS, inr, instalment, yearlyTotal } from "@/app/data/packages";
 import UnlockModal from "./UnlockModal";
 import { scrollToId } from "./utils";
 
 export const SET_ICONS = { "digital-360": Sparkles, "social-media": Share2, "national-seo": Search, "local-seo": MapPin };
+
+/*
+ * ===== PRICING SWITCH =====
+ * true  → catalogue mode: prices on cards, "Which package fits?" section,
+ *         payment toggle, price rows in the table, full table open (no Unlock Now).
+ * false → prices hidden, table shows 3 sections and the rest sits behind "Unlock Now".
+ * (Price calculator stays hidden either way — see PackagesContent.jsx)
+ */
+const SHOW_PRICING = false;
+
+const ANNUAL = PAYMENT_OPTIONS[0];
+/* SEO packages are annual-only, so they always use the annual option */
+const optFor = (set, payment) =>
+  set.instalments ? PAYMENT_OPTIONS.find((o) => o.id === payment) || ANNUAL : ANNUAL;
 
 /* ================= SMALL UI PIECES ================= */
 function Eyebrow({ children, Icon }) {
@@ -46,6 +60,35 @@ export function SetTabs({ setIndex, onChange, className = "" }) {
   );
 }
 
+function PaymentToggle({ payment, onChange }) {
+  return (
+    <div className="inline-flex flex-wrap justify-center gap-1 rounded-2xl border border-line bg-white p-1.5">
+      {PAYMENT_OPTIONS.map((o) => {
+        const active = o.id === payment;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => onChange(o.id)}
+            className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-[13.5px] font-semibold transition ${
+              active ? "bg-brand-50 text-brand-700 ring-1 ring-brand-200" : "text-ink-soft hover:text-brand-600"
+            }`}
+          >
+            {o.label}
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-bold ${
+                o.premium === 0 ? "bg-aqua-100 text-aqua-700" : "bg-accent-50 text-accent-600"
+              }`}
+            >
+              {o.premium === 0 ? "Best value" : `+${Math.round(o.premium * 100)}%`}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function Cell({ value, strong }) {
   if (value === true)
     return (
@@ -58,9 +101,87 @@ function Cell({ value, strong }) {
   return <span className={strong ? "font-bold text-ink" : "text-ink-soft"}>{value}</span>;
 }
 
+/* ================= QUICK PICK ================= */
+function QuickPick({ onPick }) {
+  const monthly = PAYMENT_OPTIONS.find((o) => o.id === "monthly");
+  return (
+    <section className="relative bg-white py-20 lg:py-24">
+      <div className="container-x">
+        <div className="mx-auto max-w-2xl text-center">
+          <Eyebrow Icon={Crown}>Which package fits?</Eyebrow>
+          <h2 className="mt-6 text-[32px] font-extrabold leading-[1.1] tracking-tight text-ink sm:text-[42px]">
+            Four Package Families. <span className="grad-text-anim">Twenty Ways to Grow.</span>
+          </h2>
+          <p className="mt-4 text-[16px] leading-relaxed text-ink-soft">
+            Start with the family that matches your goal, then jump straight to the plan.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          {PACKAGE_SETS.map((s, si) => {
+            const Icon = SET_ICONS[s.id];
+            return (
+              <motion.div
+                key={s.id}
+                initial={{ opacity: 0, y: 26 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.6, delay: si * 0.12 }}
+                className="overflow-hidden rounded-3xl border border-line bg-canvas"
+              >
+                <div className="flex items-center gap-4 border-b border-line bg-white px-6 py-5">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 to-plum-600 text-white">
+                    <Icon className="size-5" />
+                  </span>
+                  <div>
+                    <h3 className="text-[18px] font-extrabold leading-tight text-ink">{s.title}</h3>
+                    <p className="mt-0.5 text-[13px] text-ink-mute">{s.subtitle}</p>
+                  </div>
+                </div>
+                <ul className="divide-y divide-line">
+                  {s.plans.map((p, pi) => (
+                    <li key={p.id}>
+                      <button
+                        type="button"
+                        onClick={() => onPick(si)}
+                        className="group flex w-full items-center gap-4 px-6 py-4 text-left transition hover:bg-white"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-2 text-[15.5px] font-bold text-ink">
+                            {p.name}
+                            {s.featured === p.id && (
+                              <span className="rounded-full bg-accent-50 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-accent-600">
+                                Recommended
+                              </span>
+                            )}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[13px] text-ink-mute">{p.summary}</span>
+                        </span>
+                        <span className="shrink-0 text-right">
+                          <span className="block text-[15.5px] font-extrabold text-brand-700">{inr(p.annual)}</span>
+                          <span className="block text-[12px] text-ink-mute">
+                            {s.instalments ? `or ${inr(instalment(p.annual, monthly))}/mo` : "per year + GST"}
+                          </span>
+                        </span>
+                        <ArrowRight className="size-4 shrink-0 text-ink-mute transition group-hover:translate-x-1 group-hover:text-accent-500" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ================= PLAN CARD ================= */
-function PlanCard({ set, plan, index, onQuote }) {
+function PlanCard({ set, plan, index, payment, onQuote }) {
   const featured = set.featured === plan.id;
+  const opt = optFor(set, payment);
+  const amount = instalment(plan.annual, opt);
 
   return (
     <motion.div
@@ -91,7 +212,34 @@ function PlanCard({ set, plan, index, onQuote }) {
           {plan.summary}
         </p>
 
-        {/* Pricing hidden on cards — ask for a quote instead */}
+        {SHOW_PRICING && (
+          <div className="mt-5">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={`${plan.id}-${payment}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="flex flex-wrap items-baseline gap-x-1.5"
+              >
+                <span className={`text-[30px] font-extrabold leading-none tracking-tight ${featured ? "text-white" : "text-ink"}`}>
+                  {inr(amount)}
+                </span>
+                <span className={`text-[13px] font-semibold ${featured ? "text-white/60" : "text-ink-mute"}`}>
+                  {opt.short}
+                </span>
+              </motion.p>
+            </AnimatePresence>
+            <p className={`mt-2 text-[12px] leading-snug ${featured ? "text-white/55" : "text-ink-mute"}`}>
+              {!set.instalments
+                ? "Annual plan · GST applicable"
+                : opt.count === 1
+                ? "Billed once a year + GST"
+                : `${opt.count} instalments · ${inr(yearlyTotal(plan.annual, opt))} / year + GST`}
+            </p>
+          </div>
+        )}
 
         <button
           type="button"
@@ -158,6 +306,22 @@ function CompareTable({ set, unlocked, onUnlock }) {
   const featuredIdx = set.plans.findIndex((p) => p.id === set.featured);
   const colCls = (i) => (i === featuredIdx ? "bg-plum-50/60" : "");
 
+  const priceRow = {
+    label: set.instalments ? "Annual fee" : "Annual package price (INR)",
+    values: set.plans.map((p) => inr(p.annual)),
+    strong: true,
+    highlight: true,
+  };
+  const instalmentRows = set.instalments
+    ? PAYMENT_OPTIONS.filter((o) => o.count > 1).map((o) => ({
+        label: `${o.label} instalment (+${Math.round(o.premium * 100)}%)`,
+        values: set.plans.map((p) => inr(instalment(p.annual, o))),
+      }))
+    : [];
+  // 360° / Social get their own "Pricing & Payment Options" section first, so numbering shifts by 1
+  const pricingSection = SHOW_PRICING && set.instalments;
+  const offset = pricingSection ? 1 : 0;
+
   const openSections = unlocked ? set.sections : set.sections.slice(0, OPEN_SECTIONS);
   const lockedSections = unlocked ? [] : set.sections.slice(OPEN_SECTIONS);
   const lockedRows = lockedSections.reduce((t, sec) => t + sec.rows.length, 0);
@@ -183,8 +347,8 @@ function CompareTable({ set, unlocked, onUnlock }) {
     </tr>
   );
 
-  const row = ({ key, label, values, strong }) => (
-    <tr key={key} className={`border-b border-line last:border-0 ${strong ? "bg-aqua-50" : "bg-white even:bg-canvas"}`}>
+  const row = ({ key, label, values, strong, highlight }) => (
+    <tr key={key} className={`border-b border-line last:border-0 ${highlight ? "bg-brand-50" : strong ? "bg-aqua-50" : "bg-white even:bg-canvas"}`}>
       <th
         scope="row"
         className={`sticky left-0 z-[1] bg-inherit px-5 py-3.5 text-left text-[13.5px] leading-snug ${
@@ -203,7 +367,9 @@ function CompareTable({ set, unlocked, onUnlock }) {
 
   const rowsFor = (sections, start) =>
     sections.map((sec, si) => [
-      sectionRow(sec.title, start + si + 1),
+      sectionRow(sec.title, offset + start + si + 1),
+      // SEO sets: price row sits at the top of their "Pricing & Coverage" section
+      ...(SHOW_PRICING && !set.instalments && start + si === 0 ? [row({ key: "price", ...priceRow })] : []),
       ...sec.rows.map(([label, values, strong]) => row({ key: sec.title + label, label, values, strong })),
     ]);
 
@@ -230,7 +396,13 @@ function CompareTable({ set, unlocked, onUnlock }) {
               ))}
             </tr>
           </thead>
-          <tbody>{rowsFor(openSections, 0)}</tbody>
+          <tbody>
+            {pricingSection && [
+              sectionRow("Pricing & Payment Options", 1),
+              ...[priceRow, ...instalmentRows].map((r) => row({ key: r.label, ...r })),
+            ]}
+            {rowsFor(openSections, 0)}
+          </tbody>
         </table>
       </div>
 
@@ -319,7 +491,13 @@ export default function PricingPlans({ setIndex, setSetIndex }) {
   const set = PACKAGE_SETS[setIndex];
   const stored = useSyncExternalStore(subscribeUnlock, readUnlock, () => false);
   const [justUnlocked, setJustUnlocked] = useState(false); // fallback if storage is blocked
-  const unlocked = stored || justUnlocked;
+  const unlocked = SHOW_PRICING || stored || justUnlocked; // catalogue mode = full table open
+  const [payment, setPayment] = useState("annual");
+
+  const pickSet = (i) => {
+    setSetIndex(i);
+    scrollToId("plans");
+  };
   // Popup: { plan: null } = unlock the table, { plan } = quote for that plan
   const [form, setForm] = useState(null);
 
@@ -333,6 +511,8 @@ export default function PricingPlans({ setIndex, setSetIndex }) {
 
   return (
     <>
+      {SHOW_PRICING && <QuickPick onPick={pickSet} />}
+
       {/* ============ PLANS ============ */}
       <section id="plans" className="relative overflow-hidden bg-canvas py-20 lg:py-24">
         <div className="pointer-events-none absolute -left-40 top-20 size-[430px] rounded-full bg-aqua-400/16 blur-[135px]" />
@@ -340,17 +520,27 @@ export default function PricingPlans({ setIndex, setSetIndex }) {
 
         <div className="container-x relative z-10">
           <div className="mx-auto max-w-3xl text-center">
-            <Eyebrow Icon={Sparkles}>Our Packages</Eyebrow>
+            <Eyebrow Icon={Sparkles}>{SHOW_PRICING ? "Packages & Fee" : "Our Packages"}</Eyebrow>
             <h2 className="mt-6 text-[32px] font-extrabold leading-[1.1] tracking-tight text-ink sm:text-[44px]">
               Choose the Plan That <span className="grad-text-anim">Matches Your Ambition</span>
             </h2>
             <p className="mt-4 text-[16px] leading-relaxed text-ink-soft">
-              Four package families, every deliverable clearly listed. Pick a plan and get a quote tailored to your business.
+              {SHOW_PRICING
+                ? "All prices in INR, excluding GST. 360° and Social Media plans can also be split into instalments."
+                : "Four package families, every deliverable clearly listed. Pick a plan and get a quote tailored to your business."}
             </p>
           </div>
 
           <div className="mt-10 flex flex-col items-center gap-4">
             <SetTabs setIndex={setIndex} onChange={setSetIndex} />
+            {SHOW_PRICING &&
+              (set.instalments ? (
+                <PaymentToggle payment={payment} onChange={setPayment} />
+              ) : (
+                <p className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-ink-soft ring-1 ring-line">
+                  Annual plans · GST applicable
+                </p>
+              ))}
           </div>
 
           <AnimatePresence mode="wait">
@@ -366,7 +556,7 @@ export default function PricingPlans({ setIndex, setSetIndex }) {
               </p>
               <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 xl:gap-4">
                 {set.plans.map((p, i) => (
-                  <PlanCard key={p.id} set={set} plan={p} index={i} onQuote={(plan) => setForm({ plan })} />
+                  <PlanCard key={p.id} set={set} plan={p} index={i} payment={payment} onQuote={(plan) => setForm({ plan })} />
                 ))}
               </div>
             </motion.div>
