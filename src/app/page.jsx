@@ -15,7 +15,7 @@ import FAQSection from "./components/sections/FAQSection";
 import AwardPopup from "./components/AwardPopup";
 import { HOME_FAQS } from "@/app/data/faqs";
 import { SITE_URL, SITE_NAME } from "@/app/data/site";
-import { CONTACT, SOCIALS } from "@/app/data/navigation";
+import { getSection } from "@/server/cms";
 
 export const metadata = {
   title: "Cybertricks Media | Best Digital Marketing Agency in India",
@@ -34,15 +34,18 @@ export const metadata = {
 };
 
 const ORG_ID = `${SITE_URL}/#organization`;
-const SAME_AS = SOCIALS.map((s) => s.href);
+
+/* Schema built from the contact details managed in the admin panel */
+function buildSchemas(CONTACT) {
+const SAME_AS = (CONTACT.socials || []).map((s) => s.href);
+const TEL = `+${String(CONTACT.phone).replace(/\D/g, "")}`;
 
 const ADDRESS = {
   "@type": "PostalAddress",
-  streetAddress:
-    "201/7, 2nd Floor, Dimension Tower, Vardhaman Market, West Enclave, Pitampura",
-  addressLocality: "Delhi",
-  addressRegion: "Delhi",
-  postalCode: "110034",
+  streetAddress: CONTACT.address,
+  addressLocality: CONTACT.city,
+  addressRegion: CONTACT.city,
+  postalCode: CONTACT.pincode,
   addressCountry: "IN",
 };
 
@@ -57,12 +60,12 @@ const organizationSchema = {
   description:
     "Award-winning advertising, film production and AI-powered digital marketing company in India.",
   email: CONTACT.email,
-  telephone: "+91-8287477783",
+  telephone: TEL,
   address: ADDRESS,
   contactPoint: [
     {
       "@type": "ContactPoint",
-      telephone: "+91-8287477783",
+      telephone: TEL,
       contactType: "customer service",
       email: CONTACT.email,
       areaServed: "IN",
@@ -80,13 +83,16 @@ const localBusinessSchema = {
   url: `${SITE_URL}/`,
   image: `${SITE_URL}/logo.png`,
   logo: `${SITE_URL}/logo.png`,
-  telephone: "+91-8287477783",
+  telephone: TEL,
   email: CONTACT.email,
   address: ADDRESS,
   areaServed: "IN",
   parentOrganization: { "@id": ORG_ID },
   sameAs: SAME_AS,
 };
+
+return { organizationSchema, localBusinessSchema };
+}
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -109,7 +115,8 @@ function JsonLd({ data }) {
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const { organizationSchema, localBusinessSchema } = buildSchemas(await getSection("contact"));
   return (
     <>
       <JsonLd data={organizationSchema} />

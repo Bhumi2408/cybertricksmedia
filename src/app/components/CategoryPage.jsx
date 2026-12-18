@@ -3,45 +3,8 @@
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { motion, useInView, AnimatePresence } from "motion/react";
-import {
-  ArrowRight, ChevronRight, Plus, Check, Layers,
-  Search, Sparkles, MapPin, Store, Tv, Film, Clapperboard, Video, Music,
-  Radio, ShoppingBag, MonitorPlay, Building2, Signpost, Projector,
-  Code2, Smartphone, Palette, Database, ShieldCheck, Crown, Star, Users,
-  Handshake, CalendarDays, Newspaper, Trophy, PenTool, BarChart3, Target,
-  Zap, Megaphone, Share2, Gamepad2, Lock,
-  Bot, Workflow, Mic, BrainCircuit,
-} from "lucide-react";
-
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { config } from "@fortawesome/fontawesome-svg-core";
-import {
-  faFacebookF, faInstagram, faLinkedinIn, faYoutube, faXTwitter,
-  faThreads, faGoogle, faMeta,
-} from "@fortawesome/free-brands-svg-icons";
-
-config.autoAddCss = false;
-
-/* ================= ICON MAPS ================= */
-const LUCIDE = {
-  Search, Sparkles, MapPin, Store, Tv, Film, Clapperboard, Video, Music,
-  Radio, ShoppingBag, MonitorPlay, Building2, Signpost, Projector,
-  Code2, Smartphone, Palette, Database, ShieldCheck, Crown, Star, Users,
-  Handshake, CalendarDays, Newspaper, Trophy, PenTool, BarChart3, Target,
-  Zap, Megaphone, Share2, Gamepad2, Lock, Layers,
-  Bot, Workflow, Mic, BrainCircuit,
-};
-
-const BRANDS = {
-  facebook: faFacebookF,
-  instagram: faInstagram,
-  linkedin: faLinkedinIn,
-  youtube: faYoutube,
-  x: faXTwitter,
-  threads: faThreads,
-  google: faGoogle,
-  meta: faMeta,
-};
+import { ArrowRight, ChevronRight, Plus, Check, Layers } from "lucide-react";
+import { SiteIcon } from "./icons/siteIcons";
 
 const PARTICLES = [
   { top: "16%", left: "8%",  color: "bg-aqua-400",   dur: 18, dx: 40,  dy: -30 },
@@ -53,17 +16,19 @@ const PARTICLES = [
 
 /* Renders a lucide OR fontawesome icon from a string name */
 function SubIcon({ sub, className = "size-5" }) {
-  if (sub?.fa && BRANDS[sub.fa]) {
-    return <FontAwesomeIcon icon={BRANDS[sub.fa]} className="h-4 w-4" />;
-  }
-  const I = LUCIDE[sub?.icon] || Layers;
-  return <I className={className} />;
+  return <SiteIcon name={sub?.icon} fa={sub?.fa} className={className} />;
 }
 
 /* Renders a value-card icon from a string name */
 function ValueIcon({ name, className = "size-5" }) {
-  const I = LUCIDE[name] || Layers;
-  return <I className={className} />;
+  return <SiteIcon name={name} className={className} />;
+}
+
+/* Floating labels on the banner image: set in admin (heroChips), else the first 3 services */
+function bannerChips(data) {
+  const custom = (data.heroChips || []).filter((c) => c && c.text);
+  if (custom.length) return custom.slice(0, 3).map((c) => ({ text: c.text, icon: c.icon }));
+  return (data.subs || []).slice(0, 3).map((s) => ({ text: s.name, icon: s.fa ? `fa:${s.fa}` : s.icon }));
 }
 
 /* ================================================================
@@ -238,13 +203,13 @@ export default function CategoryPage({ data }) {
               />
 
               {/* Floating sub-service chips */}
-              {data.subs.slice(0, 3).map((s, i) => {
+              {bannerChips(data).map((s, i) => {
                 const pos = ["-left-4 top-4", "-right-2 top-1/3", "bottom-6 left-2"][i];
                 const dir = [-14, 16, -12][i];
                 const dur = [4.5, 5.5, 5.0][i];
                 return (
                   <motion.div
-                    key={s.name}
+                    key={i}
                     animate={{ y: [0, dir, 0] }}
                     transition={{
                       duration: dur,
@@ -257,10 +222,10 @@ export default function CategoryPage({ data }) {
                     <span
                       className={`grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${data.gradient} text-white`}
                     >
-                      <SubIcon sub={s} className="size-4" />
+                      <SiteIcon name={s.icon} className="size-4" />
                     </span>
-                    <p className="truncate text-[12.5px] font-bold text-white">
-                      {s.name}
+                    <p className="text-[12.5px] font-bold leading-tight text-white">
+                      {s.text}
                     </p>
                   </motion.div>
                 );

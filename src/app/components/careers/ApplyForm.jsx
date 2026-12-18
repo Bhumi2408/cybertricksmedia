@@ -4,12 +4,11 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useInView } from "motion/react";
 import { Send, Loader2, Sparkles, AlertCircle } from "lucide-react";
-import { JOBS } from "./OpeningsSection";
 
 /* ================= CONFIG ================= */
 const WEB3FORMS_KEY = "75064bc8-0384-4b3b-9da8-d29f46f65e7b"; // 👈 web3forms.com se key le kar yahan paste karo
 
-export default function ApplyForm() {
+export default function ApplyForm({ jobs: JOBS = [] }) {
   const router = useRouter();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });

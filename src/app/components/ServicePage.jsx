@@ -3,38 +3,10 @@
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { motion, useInView, AnimatePresence } from "motion/react";
-import {
-  ArrowRight, ChevronRight, ChevronDown, Check, Sparkles, Layers,
-  Users, Target, BarChart3, Settings, Compass, Palette, TrendingUp,
-  Megaphone, ShieldCheck, Zap, Search, Star, Crown, Code2, Clapperboard,
-  Radio, MapPin, Store, Video, Music, Film, Building2, CalendarDays,
-  Newspaper, Trophy, PenTool, Smartphone, Database, Handshake, Gamepad2, Lock,
-  Bot, Workflow, Mic, BrainCircuit, PhoneCall,
-} from "lucide-react";
+import { ArrowRight, ChevronRight, ChevronDown, Check, Sparkles, Search, Compass } from "lucide-react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { config } from "@fortawesome/fontawesome-svg-core";
-import {
-  faFacebookF, faInstagram, faLinkedinIn, faYoutube, faXTwitter,
-  faThreads, faGoogle, faMeta,
-} from "@fortawesome/free-brands-svg-icons";
-
-config.autoAddCss = false;
-
-/* ================= ICON MAPS ================= */
-const LUCIDE = {
-  Users, Target, BarChart3, Settings, Compass, Palette, TrendingUp,
-  Megaphone, ShieldCheck, Zap, Search, Star, Crown, Code2, Clapperboard,
-  Radio, MapPin, Store, Video, Music, Film, Building2, CalendarDays,
-  Newspaper, Trophy, PenTool, Smartphone, Database, Handshake, Sparkles, Layers, Gamepad2, Lock,
-  Bot, Workflow, Mic, BrainCircuit, PhoneCall,
-};
-
-const BRANDS = {
-  facebook: faFacebookF, instagram: faInstagram, linkedin: faLinkedinIn,
-  youtube: faYoutube, x: faXTwitter, threads: faThreads,
-  google: faGoogle, meta: faMeta,
-};
+import { BRANDS, SiteIcon } from "./icons/siteIcons";
 
 const PARTICLES = [
   { top: "16%", left: "8%",  color: "bg-aqua-400",   dur: 18, dx: 40,  dy: -30 },
@@ -45,8 +17,14 @@ const PARTICLES = [
 ];
 
 function Ico({ name, className = "size-5" }) {
-  const I = LUCIDE[name] || Layers;
-  return <I className={className} />;
+  return <SiteIcon name={name} className={className} />;
+}
+
+/* Floating labels on the banner image: set in admin (heroChips), else the first 3 highlights */
+function bannerChips(data) {
+  const custom = (data.heroChips || []).filter((c) => c && c.text);
+  if (custom.length) return custom.slice(0, 3).map((c) => ({ text: c.text, icon: c.icon }));
+  return (data.highlights || []).slice(0, 3).map((h) => ({ text: h.t, icon: h.icon }));
 }
 
 /* ================================================================
@@ -244,13 +222,13 @@ export default function ServicePage({ data }) {
               />
 
               {/* Floating chips */}
-              {data.highlights.slice(0, 3).map((h, i) => {
+              {bannerChips(data).map((h, i) => {
                 const pos = ["-left-4 top-4", "-right-2 top-1/3", "bottom-6 left-2"][i];
                 const dir = [-14, 16, -12][i];
                 const dur = [4.5, 5.5, 5.0][i];
                 return (
                   <motion.div
-                    key={h.t}
+                    key={i}
                     animate={{ y: [0, dir, 0] }}
                     transition={{ duration: dur, repeat: Infinity, ease: "easeInOut", delay: i * 0.6 }}
                     className={`absolute z-20 flex max-w-[210px] items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-xl ${pos}`}
@@ -258,7 +236,7 @@ export default function ServicePage({ data }) {
                     <span className={`grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${data.gradient} text-white`}>
                       <Ico name={h.icon} className="size-4" />
                     </span>
-                    <p className="text-[12.5px] font-bold leading-tight text-white">{h.t}</p>
+                    <p className="text-[12.5px] font-bold leading-tight text-white">{h.text}</p>
                   </motion.div>
                 );
               })}

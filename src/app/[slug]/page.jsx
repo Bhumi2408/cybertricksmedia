@@ -1,20 +1,22 @@
 import { notFound } from "next/navigation";
 import CategoryPage from "@/app/components/CategoryPage";
 import ServicePage from "@/app/components/ServicePage";
-import { CATEGORIES } from "@/app/data/serviceCategories";
-import { SERVICE_PAGES } from "@/app/data/servicePages";
+import { getPages, getSection } from "@/server/cms";
+import { categorySubs } from "@/server/menu";
 
 const SITE = "https://www.cybertricksmedia.com";
 
-export function generateStaticParams() {
-  return [
-    ...Object.keys(CATEGORIES),
-    ...Object.keys(SERVICE_PAGES),
-  ].map((slug) => ({ slug }));
+// Pages come from the admin panel (falls back to src/app/data when nothing is saved)
+export async function generateStaticParams() {
+  const { categories, services } = await getPages();
+  return [...Object.keys(categories), ...Object.keys(services)].map((slug) => ({ slug }));
 }
+
+const ld = (data) => ({ __html: JSON.stringify(data).replace(/</g, "\\u003c") });
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
+  const { categories: CATEGORIES, services: SERVICE_PAGES } = await getPages();
   const data = CATEGORIES[slug] || SERVICE_PAGES[slug];
 
   if (!data) {
@@ -52,9 +54,13 @@ export async function generateMetadata({ params }) {
 
 export default async function Page({ params }) {
   const { slug } = await params;
+  const [{ categories: CATEGORIES, services: SERVICE_PAGES }, contact] = await Promise.all([getPages(), getSection("contact")]);
 
   const category = CATEGORIES[slug];
-  const service = SERVICE_PAGES[slug];
+  const service = SERVICE_PAGES[slug] && {
+    ...SERVICE_PAGES[slug],
+    parent: SERVICE_PAGES[slug].parent?.href ? SERVICE_PAGES[slug].parent : { label: "Services", href: "/services" },
+  };
   const data = category || service;
 
   if (!data) notFound();
@@ -71,14 +77,13 @@ export default async function Page({ params }) {
       name: "Cybertricks Media Pvt Ltd",
       url: SITE,
       logo: `${SITE}/logo.png`,
-      telephone: "+91-82874-77783",
-      email: "info@cybertricksmedia.com",
+      telephone: `+${String(contact.phone).replace(/\D/g, "")}`,
+      email: contact.email,
       address: {
         "@type": "PostalAddress",
-        streetAddress:
-          "201/7, 2nd Floor, Dimension Tower, Vardhaman Market, West Enclave, Pitampura",
-        addressLocality: "Delhi",
-        postalCode: "110034",
+        streetAddress: contact.address,
+        addressLocality: contact.city,
+        postalCode: contact.pincode,
         addressCountry: "IN",
       },
     },
@@ -87,8 +92,8 @@ export default async function Page({ params }) {
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: `${data.eyebrow} Services`,
-        itemListElement: service.groups.flatMap((g) =>
-          g.items.map((it) => ({
+        itemListElement: (service.groups || []).flatMap((g) =>
+          (g.items || []).map((it) => ({
             "@type": "Offer",
             itemOffered: { "@type": "Service", name: it.t, description: it.d },
           }))
@@ -150,20 +155,25 @@ export default async function Page({ params }) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
+        dangerouslySetInnerHTML={ld(serviceSchema)}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={ld(breadcrumbSchema)}
       />
       {faqSchema && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+          dangerouslySetInnerHTML={ld(faqSchema)}
         />
       )}
 
-      {category ? <CategoryPage data={category} /> : <ServicePage data={service} />}
+      {category ? (
+        // sub-service list also shows service pages added in the admin under this category
+        <CategoryPage data={{ ...category, subs: categorySubs(category, slug, SERVICE_PAGES) }} />
+      ) : (
+        <ServicePage data={service} />
+      )}
     </>
   );
 }

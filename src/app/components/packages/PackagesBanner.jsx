@@ -15,7 +15,7 @@ const PARTICLES = [
 ];
 
 const CHIPS = [
-  { Icon: Layers, label: "20 Annual Packages", cls: "-left-2 top-6", d: 4.5, dir: -14, grad: "from-brand-600 to-plum-600" },
+  { Icon: Layers, label: "Packages", cls: "-left-2 top-6", d: 4.5, dir: -14, grad: "from-brand-600 to-plum-600" },
   { Icon: ListChecks, label: "Every Deliverable Listed", cls: "-right-2 top-[38%]", d: 5.5, dir: 16, grad: "from-plum-600 to-accent-500" },
   { Icon: TrendingUp, label: "Leads & Reach Targets", cls: "bottom-8 left-0", d: 5, dir: -12, grad: "from-aqua-500 to-brand-600" },
 ];
@@ -33,7 +33,7 @@ function BannerImage({ className }) {
   );
 }
 
-export default function PackagesBanner() {
+export default function PackagesBanner({ count }) {
   return (
     <section
       className="relative flex min-h-[520px] items-center overflow-hidden py-16 lg:min-h-[600px]"
@@ -94,7 +94,7 @@ export default function PackagesBanner() {
               className="mt-7 inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.14em] text-aqua-300 backdrop-blur-sm"
             >
               <BadgeCheck className="size-3.5" />
-              Annual Plans · Clear Deliverables
+              Marketing, SEO &amp; Website Plans · Clear Deliverables
             </motion.span>
 
             <motion.h1
@@ -115,7 +115,7 @@ export default function PackagesBanner() {
               transition={{ duration: 0.8, delay: 0.34 }}
               className="mt-6 max-w-xl text-[16.5px] leading-relaxed text-white/60"
             >
-              360° AI-enabled digital marketing, social media, national SEO and local SEO packages —
+              360° AI-enabled digital marketing, social media, national SEO, local SEO and website design &amp; development packages —
               every deliverable listed. Compare plans side by side and get a quote tailored to your business.
             </motion.p>
 
@@ -133,20 +133,20 @@ export default function PackagesBanner() {
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.44 }}
-              className="mt-9 flex flex-wrap gap-3"
+              className="mt-9 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap"
             >
               <button
                 type="button"
                 onClick={() => scrollToId("plans")}
-                className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-aqua-500 via-plum-500 to-accent-500 px-7 py-4 text-[15px] font-semibold text-white shadow-[0_14px_34px_-12px_rgba(224,69,154,0.6)] transition-all duration-300 hover:-translate-y-0.5"
+                className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-aqua-500 via-plum-500 to-accent-500 px-3 py-3.5 text-[14px] font-semibold sm:px-7 sm:py-4 sm:text-[15px] text-white shadow-[0_14px_34px_-12px_rgba(224,69,154,0.6)] transition-all duration-300 hover:-translate-y-0.5"
               >
                 Explore Packages
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 max-[374px]:hidden" />
               </button>
               <button
                 type="button"
                 onClick={() => scrollToId("compare")}
-                className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-white/30 px-7 py-4 text-[15px] font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/10"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-white/30 px-3 py-3.5 text-[14px] font-semibold sm:px-7 sm:py-4 sm:text-[15px] text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/10"
               >
                 <ListChecks className="size-4" />
                 Compare Plans
@@ -167,14 +167,15 @@ export default function PackagesBanner() {
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.54 }}
-              className="mt-8 flex flex-wrap items-center gap-2.5"
+              className="mt-8 flex flex-wrap items-center gap-2 sm:gap-2.5"
             >
-              {["Flexible instalments", "Every deliverable listed", "GST invoice"].map((c, i) => (
+              {/* short ones first so two fit on one line on mobile */}
+              {["Flexible instalments", "GST invoice", "Every deliverable listed"].map((c, i) => (
                 <motion.span
                   key={c}
                   animate={{ opacity: [0.5, 1, 0.5] }}
                   transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: i * 0.8 }}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-[13px] font-semibold text-white backdrop-blur-sm"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.07] px-3 py-2 text-[12px] font-semibold sm:gap-2 sm:px-4 sm:text-[13px] text-white backdrop-blur-sm"
                 >
                   <Check className="size-3.5 text-aqua-300" strokeWidth={3} />
                   {c}
@@ -199,7 +200,7 @@ export default function PackagesBanner() {
 
             {CHIPS.map((c, i) => (
               <motion.div
-                key={c.label}
+                key={i}
                 animate={{ y: [0, c.dir, 0] }}
                 transition={{ duration: c.d, repeat: Infinity, ease: "easeInOut", delay: i * 0.6 }}
                 className={`absolute z-20 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-xl ${c.cls}`}
@@ -207,7 +208,7 @@ export default function PackagesBanner() {
                 <span className={`grid size-9 place-items-center rounded-xl bg-gradient-to-br ${c.grad} text-white`}>
                   <c.Icon className="size-4" />
                 </span>
-                <p className="text-[13px] font-bold text-white">{c.label}</p>
+                <p className="text-[13px] font-bold text-white">{i === 0 && count ? `${count} Packages` : c.label}</p>
               </motion.div>
             ))}
 

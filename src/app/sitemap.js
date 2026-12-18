@@ -1,6 +1,5 @@
 import { SITE_URL } from "@/app/data/site";
-import { CATEGORIES } from "@/app/data/serviceCategories";
-import { SERVICE_PAGES } from "@/app/data/servicePages";
+import { getPages } from "@/server/cms";
 import { BLOGS } from "@/app/data/blogs";
 
 /* /sitemap.xml — every public page. thank-you is left out on purpose. */
@@ -25,7 +24,8 @@ const STATIC_PAGES = [
   ["shipping-policy", 0.3, "yearly"],
 ];
 
-export default function sitemap() {
+export default async function sitemap() {
+  const { categories: CATEGORIES, services: SERVICE_PAGES } = await getPages();
   const now = new Date();
   const entry = (path, priority, changeFrequency) => ({
     url: path ? `${SITE_URL}/${path}` : `${SITE_URL}/`,

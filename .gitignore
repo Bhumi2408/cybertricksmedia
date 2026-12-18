@@ -42,3 +42,6 @@ next-env.d.ts
 
 out.zip
 public/officelife/ofc5.mp4
+
+# admin uploads
+/uploads

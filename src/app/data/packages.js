@@ -667,7 +667,214 @@ const LOCAL_SEO = {
   ],
 };
 
-export const PACKAGE_SETS = [DIGITAL_360, SOCIAL_MEDIA, NATIONAL_SEO, LOCAL_SEO];
+/* ===================================================================
+   5) WEBSITE DESIGN & DEVELOPMENT  (one-time prices)
+   Last column "Customized" is table-only (blank, purple) — same as the other families.
+=================================================================== */
+const W6 = (v) => [...v, ""]; // 6 packages + blank Customized column
+const WEB_INBUILT = [
+  "Click-to-call & WhatsApp",
+  "SSL setup",
+  "Google Maps",
+  "Google review button",
+  "Catalogue download",
+  "UPI QR display",
+  "FAQ section",
+  "Certifications section",
+];
+const WEB_ADDONS = [
+  "Extra website page",
+  "Professional content writing",
+  "Advanced enquiry form",
+  "Google Business Profile setup",
+  "Enquiry management in Google Sheets",
+  "Online payment link integration",
+  "Language converter",
+  "Chatbot",
+  "Appointment booking system",
+  "CRM integration",
+  "WhatsApp automation",
+  "AI customer assistant",
+];
+const WEB_B2B = [
+  "Bulk order quotation system",
+  "Minimum order quantity system",
+  "Dealer registration",
+  "Quantity-based pricing",
+  "Dealer and distributor locator",
+  "Technical specification downloads",
+  "Exclusive dealer login and pricing",
+  "Dealer management portal",
+  "Tally / ERP integration",
+];
+const STORE = [null, null, null, I, I, I];
+
+const WEBSITE = {
+  id: "website",
+  tab: "Website Development",
+  title: "Website Design & Development Packages",
+  subtitle: "One-time · business websites & online stores",
+  instalments: false,
+  oneTime: true,
+  legend: "One-time prices in INR, GST extra. ✓ = included · — = not included · Customized = tailored on request.",
+  featured: "custom-static",
+  plans: [
+    {
+      id: "landing-page",
+      name: "Landing Page Website",
+      annual: 15000,
+      summary: "A sharp single-page online presence · 1 page · 10 listings",
+      highlights: [
+        "Single-page responsive website",
+        "Custom UI/UX design",
+        "Home, About, Services & Contact sections",
+        "Contact form & WhatsApp integration",
+        "Google Maps & social media integration",
+        "Basic speed optimisation",
+        "1 revision round",
+        "Not included: SEO",
+      ],
+    },
+    {
+      id: "wordpress",
+      name: "WordPress Business Website",
+      annual: 30000,
+      summary: "Self-managed site with full CMS · 5 pages · 25 listings",
+      highlights: [
+        "WordPress CMS installation & configuration",
+        "Up to 5 standard pages",
+        "Admin dashboard access",
+        "Dynamic content management",
+        "Contact forms & WhatsApp integration",
+        "Google Maps & social media integration",
+        "Security & performance configuration",
+        "2 revision rounds",
+      ],
+    },
+    {
+      id: "custom-static",
+      name: "Custom Coded Static Website",
+      annual: 45000,
+      summary: "Hand-coded for speed & uniqueness · 5 pages · 25 listings",
+      highlights: [
+        "Custom frontend development",
+        "HTML5, CSS3, JavaScript / React",
+        "Up to 5 standard pages",
+        "Fully customised UI/UX",
+        "Contact forms & WhatsApp integration",
+        "Performance optimisation",
+        "25 free product listings",
+        "2 revision rounds",
+      ],
+    },
+    {
+      id: "shopify",
+      name: "Shopify Store",
+      annual: 50000,
+      summary: "Launch-ready store on Shopify · flexible pages · 50 listings",
+      highlights: [
+        "Shopify store setup & configuration",
+        "Theme setup, branding & customisation",
+        "50 free product listings",
+        "Shopping cart, checkout & payment gateway",
+        "Shipping, inventory & order management",
+        "Discount codes & customer accounts",
+        "Basic SEO optimisation",
+        "2 revision rounds",
+      ],
+    },
+    {
+      id: "woocommerce",
+      name: "WooCommerce Website",
+      annual: 115000,
+      summary: "Full store on WordPress, fully owned · flexible pages · 50 listings",
+      highlights: [
+        "WordPress + WooCommerce setup",
+        "Custom e-commerce storefront design",
+        "50 free product listings",
+        "Cart, checkout & payment gateway",
+        "Order management dashboard",
+        "Inventory, coupons & order notifications",
+        "Basic SEO optimisation",
+        "3 revision rounds",
+      ],
+    },
+    {
+      id: "custom-ecommerce",
+      name: "Custom E-Commerce Website",
+      annual: 200000,
+      summary: "Bespoke platform, built from scratch · flexible pages · 50 listings",
+      highlights: [
+        "Fully custom UI/UX design",
+        "Custom frontend & backend (MERN / Next.js)",
+        "Admin dashboard",
+        "50 free product listings",
+        "Product search, sorting & filters",
+        "Secure payment gateway integration",
+        "Order, customer & stock management",
+        "3 revision rounds",
+      ],
+    },
+    { id: "customized", name: "Customized", annual: null, summary: "", highlights: [], tableOnly: true, highlight: "purple" },
+  ],
+  sections: [
+    {
+      title: "Scope",
+      rows: [
+        ["Pages", W6([1, 5, 5, "Flexible", "Flexible", "Flexible"])],
+        ["Free product listings", W6([10, 25, 25, 50, 50, 50]), true],
+        ["Revision rounds", W6([1, 2, 2, 2, 3, 3])],
+        ["Technology / platform", W6(["Custom single page", "WordPress CMS", "HTML5, CSS3, JS / React", "Shopify", "WordPress + WooCommerce", "MERN / Next.js or suitable stack"])],
+        ["Responsive (mobile, tablet & desktop)", W6([I, I, I, I, I, I])],
+        ["Custom UI/UX design", W6([I, null, I, I, I, I])],
+      ],
+    },
+    {
+      title: "Store & Management",
+      rows: [
+        ["Admin dashboard / CMS", W6([null, I, null, I, I, I])],
+        ...rowsOf(
+          [
+            "Product categories & management",
+            "Shopping cart & checkout",
+            "Payment gateway integration",
+            "Shipping configuration",
+            "Customer accounts & login",
+            "Discount codes & coupons",
+            "Inventory & stock management",
+            "Order notifications",
+          ],
+          W6(STORE)
+        ),
+        ["Product search, sorting & filters", W6([null, null, null, null, null, I])],
+      ],
+    },
+    {
+      title: "Not Included",
+      rows: [
+        ["Excluded from the package", W6(["SEO", "Blog & basic on-page SEO", "Admin panel, database & dynamic products", "Shopify hosting / plan charges", null, null])],
+      ],
+    },
+    { title: "Inbuilt in Every Website", rows: rowsOf(WEB_INBUILT, W6([I, I, I, I, I, I])) },
+    {
+      title: "Additional Product Listings",
+      rows: [
+        ["Extra product listings", W6(Array(6).fill("Available on request"))],
+      ],
+    },
+    { title: "Add-ons (any website package)", rows: rowsOf(WEB_ADDONS, W6(Array(6).fill("Optional add-on"))) },
+    { title: "B2B & Dealer Features", rows: rowsOf(WEB_B2B, W6(Array(6).fill("Optional add-on"))) },
+  ],
+  notes: [
+    "Product listing includes product name, description, images provided by the client, price and basic category assignment.",
+    "Shopify: hosting / plan charges are billed monthly by Shopify and are not included.",
+    "Revisions are limited to the rounds stated for each package.",
+    "Add-ons and B2B features can be added to any website package; the final quote depends on scope.",
+    "All prices are one-time, in INR. GST is additional.",
+  ],
+};
+
+export const PACKAGE_SETS = [DIGITAL_360, SOCIAL_MEDIA, NATIONAL_SEO, LOCAL_SEO, WEBSITE];
 
 /* Pricing FAQ — every answer comes from the sheet's terms & notes */
 export const PACKAGE_FAQS = [

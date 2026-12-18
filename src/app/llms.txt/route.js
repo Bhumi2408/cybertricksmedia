@@ -1,16 +1,17 @@
 import { SITE_URL, SITE_NAME } from "@/app/data/site";
-import { CATEGORIES } from "@/app/data/serviceCategories";
-import { SERVICE_PAGES } from "@/app/data/servicePages";
+import { getPages, getSection } from "@/server/cms";
 import { BLOGS } from "@/app/data/blogs";
-import { CONTACT } from "@/app/data/navigation";
+import { withLinks } from "@/app/data/contact";
 
 /* /llms.txt — plain-text guide to the site for AI assistants / answer engines.
    Built from the same data as the pages, so new services show up automatically. */
-export const dynamic = "force-static";
+export const revalidate = 300;
 
 const name = (d) => d.eyebrow || d.title;
 
-export function GET() {
+export async function GET() {
+  const [{ categories: CATEGORIES, services: SERVICE_PAGES }, contactData] = await Promise.all([getPages(), getSection("contact")]);
+  const CONTACT = withLinks(contactData);
   const lines = [];
   lines.push(`# ${SITE_NAME}`);
   lines.push("");
@@ -22,9 +23,7 @@ export function GET() {
   lines.push(`- Website: ${SITE_URL}/`);
   lines.push(`- Phone: ${CONTACT.phone}`);
   lines.push(`- Email: ${CONTACT.email}`);
-  lines.push(
-    "- Address: 201/7, 2nd Floor, Dimension Tower, Vardhaman Market, West Enclave, Pitampura, Delhi – 110034, India",
-  );
+  lines.push(`- Address: ${CONTACT.fullAddress}, India`);
   lines.push(`- Contact page: ${SITE_URL}/contact-us`);
   lines.push("");
 

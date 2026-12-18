@@ -14,6 +14,8 @@ import { config } from "@fortawesome/fontawesome-svg-core";
 import { faPhone, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 
+import { useContact } from "@/app/components/layout/SiteDataProvider";
+
 config.autoAddCss = false;
 
 /* ================= CONFIG ================= */
@@ -22,17 +24,17 @@ const UPI_ID = "cybertricksmedi101500.rzp@rxairtel";
 const WEB3FORMS_ACCESS_KEY = "75064bc8-0384-4b3b-9da8-d29f46f65e7b";
 const THANK_YOU_PAGE = "/thank-you";
 
-const PHONE_PRIMARY = "+91 82874 77783";
-const PHONE_PRIMARY_HREF = "tel:+918287477783";
-
-const PHONE_1 = "+91 92666 12221";
-const PHONE_1_HREF = "tel:+919266612221";
-
-const PHONE_2 = "011-461-20491";
-const PHONE_2_HREF = "tel:01146120491";
-
-const EMAIL = "info@cybertricksmedia.com";
-const WHATSAPP = "https://wa.me/919266612221";
+/* Phone, email, WhatsApp, address, map → managed from the admin panel (/admin/contact) */
+const contactValues = (c) => ({
+  PHONE_PRIMARY: c.phone,
+  PHONE_PRIMARY_HREF: c.phoneHref,
+  PHONE_1: c.phone2,
+  PHONE_1_HREF: c.phone2Href,
+  PHONE_2: c.landline,
+  PHONE_2_HREF: c.landlineHref,
+  EMAIL: c.email,
+  WHATSAPP: c.whatsappHref,
+});
 
 const SERVICES = [
   "AI Enabled Marketing",
@@ -47,7 +49,7 @@ const SERVICES = [
 
 const BUDGETS = ["Under ₹25K", "₹25K – ₹1L", "₹1L – ₹5L", "₹5L+", "Not sure yet"];
 
-const CONTACT_CARDS = [
+const contactCards = ({ PHONE_PRIMARY, PHONE_PRIMARY_HREF, PHONE_1, PHONE_1_HREF, PHONE_2, PHONE_2_HREF, EMAIL, WHATSAPP, hours }) => [
   {
   Icon: null,
   fa: faPhone,
@@ -65,7 +67,7 @@ const CONTACT_CARDS = [
       </a>
     </span>
   ),
-  sub: "Mon–Sat, 10 AM – 7 PM",
+  sub: hours,
   href: PHONE_PRIMARY_HREF,
   gradient: "from-brand-600 to-plum-600",
 },
@@ -111,6 +113,9 @@ const PARTICLES = [
 ================================================================ */
 export default function ContactPage() {
   const router = useRouter();
+  const contact = useContact();
+  const { PHONE_PRIMARY, PHONE_PRIMARY_HREF, PHONE_1, PHONE_1_HREF, PHONE_2, PHONE_2_HREF } = contactValues(contact);
+  const CONTACT_CARDS = contactCards({ ...contactValues(contact), hours: contact.hours });
   const [form, setForm] = useState({
     name: "", company: "", email: "", phone: "",
     service: "", budget: "", message: "",
@@ -839,8 +844,7 @@ useEffect(() => {
               </h3>
 
               <p className="mt-4 text-[14.5px] leading-relaxed text-ink-soft">
-                201/7, 2nd Floor, Dimension Tower, Vardhaman Market, West Enclave,
-                Pitampura, Delhi&nbsp;–&nbsp;110034
+                {contact.fullAddress}
               </p>
 
               <div className="mt-6 space-y-3 border-t border-line pt-6">
@@ -849,8 +853,8 @@ useEffect(() => {
                     <Clock className="size-4" />
                   </span>
                   <div>
-                    <p className="text-[13.5px] font-bold text-ink">Mon – Sat</p>
-                    <p className="text-[12.5px] text-ink-soft">10:00 AM – 7:00 PM</p>
+                    <p className="text-[13.5px] font-bold text-ink">Working Hours</p>
+                    <p className="text-[12.5px] text-ink-soft">{contact.hours}</p>
                   </div>
                 </div>
 
@@ -889,7 +893,7 @@ useEffect(() => {
               </div>
 
               <a
-                href="https://maps.google.com/?q=Cybertricks+Media+Pvt+Ltd+Pitampura"
+                href={contact.mapLink}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-shine mt-7 w-full justify-center"
@@ -905,7 +909,7 @@ useEffect(() => {
             <div className="relative overflow-hidden rounded-[28px] border border-line bg-white p-2.5 shadow-[0_24px_60px_-30px_rgba(43,57,144,0.45)]">
               <iframe
                 title="Cybertricks Media office location"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3499.8618468348786!2d77.1470095!3d28.693779000000003!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d0304b69c0ab1%3A0x458b36d9719370af!2sCybertricks%20Media%20Pvt%20Ltd!5e0!3m2!1sen!2sin!4v1735219022178!5m2!1sen!2sin"
+                src={contact.mapEmbed}
                 className="h-[380px] w-full rounded-[20px] lg:h-full lg:min-h-[420px]"
                 style={{ border: 0 }}
                 loading="lazy"

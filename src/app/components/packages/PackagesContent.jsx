@@ -6,16 +6,16 @@ import { motion } from "motion/react";
 import { ArrowRight, HelpCircle, Phone, Plus } from "lucide-react";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { PACKAGE_FAQS } from "@/app/data/packages";
 // import { PACKAGE_SETS } from "@/app/data/packages"; // used by the price calculator (hidden for now)
 import PackagesBanner from "./PackagesBanner";
+import { useContact } from "@/app/components/layout/SiteDataProvider";
 import PricingPlans from "./PricingPlans";
 // Price calculator hidden for now — un-comment these lines (and the ones below) to bring it back
 // import PriceCalculator from "./PriceCalculator";
 // import { scrollToId } from "./utils";
 
 /* ================= FAQ ================= */
-function PackagesFAQ() {
+function PackagesFAQ({ faqs: PACKAGE_FAQS }) {
   const [open, setOpen] = useState(0);
   return (
     <section className="relative bg-white py-20 lg:py-24">
@@ -79,6 +79,7 @@ function PackagesFAQ() {
 
 /* ================= CTA BAND ================= */
 function PackagesCTA() {
+  const contact = useContact();
   return (
     <section className="bg-white pb-20 lg:pb-24">
       <div className="container-x">
@@ -101,28 +102,31 @@ function PackagesCTA() {
             </div>
             <div className="flex flex-wrap gap-3">
               <a
-                href="tel:+918287477783"
+                href={contact.phoneHref}
                 className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-semibold text-brand-700 transition-all duration-300 hover:-translate-y-0.5 hover:text-accent-600"
               >
                 <Phone className="size-4" />
-                +91 82874 77783
+                {contact.phone}
               </a>
+              {/* WhatsApp + Contact Us side by side, also on mobile */}
+              <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto">
               <a
-                href="https://wa.me/919266612221"
+                href={contact.whatsappHref}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-white/35 px-6 py-3.5 text-[15px] font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/12"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-white/35 px-3 py-3.5 text-[14px] font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/12 sm:px-6 sm:text-[15px]"
               >
                 <FontAwesomeIcon icon={faWhatsapp} className="h-4 w-4" />
                 WhatsApp
               </a>
               <Link
                 href="/contact-us"
-                className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-white/35 px-6 py-3.5 text-[15px] font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/12"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-white/35 px-3 py-3.5 text-[14px] font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/12 sm:px-6 sm:text-[15px]"
               >
                 Contact Us
                 <ArrowRight className="size-4" />
               </Link>
+              </div>
             </div>
           </div>
         </motion.div>
@@ -132,7 +136,8 @@ function PackagesCTA() {
 }
 
 /* ================= PAGE ================= */
-export default function PackagesContent() {
+/* sets + faqs come from the admin panel (/admin/packages) */
+export default function PackagesContent({ sets, faqs }) {
   const [setIndex, setSetIndex] = useState(0);
 
   /* ---- Price calculator (hidden for now) ----
@@ -154,12 +159,12 @@ export default function PackagesContent() {
 
   return (
     <>
-      <PackagesBanner />
-      <PricingPlans setIndex={setIndex} setSetIndex={setSetIndex} />
+      <PackagesBanner count={sets.reduce((n, s) => n + s.plans.filter((p) => !p.tableOnly).length, 0)} />
+      <PricingPlans sets={sets} setIndex={setIndex} setSetIndex={setSetIndex} />
       {/* Price calculator hidden for now
       <PriceCalculator calc={calc} setCalc={setCalc} />
       */}
-      <PackagesFAQ />
+      {faqs.length > 0 && <PackagesFAQ faqs={faqs} />}
       <PackagesCTA />
     </>
   );

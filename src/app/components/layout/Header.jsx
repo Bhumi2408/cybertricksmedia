@@ -11,13 +11,15 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import { faPhone, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 
-import { NAV, CONTACT, SOCIALS } from "@/app/data/navigation";
+import { useContact, useNav } from "./SiteDataProvider";
 import LanguageSwitcher from "@/app/components/layout/LanguageSwitcher";
 import { cn } from "@/app/lib/utils";
 
 config.autoAddCss = false;
 
 export default function Header() {
+  const contact = useContact();
+  const NAV = useNav();
   const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -84,18 +86,18 @@ export default function Header() {
         <div className="mx-auto flex h-10 max-w-[1400px] items-center justify-between px-5 text-[13px]">
           <div className="flex items-center gap-6">
             <a
-              href={CONTACT.phoneHref}
+              href={contact.phoneHref}
               className="flex items-center gap-2 transition hover:text-aqua-300"
             >
               <FontAwesomeIcon icon={faPhone} className="h-3.5 w-3.5" />
-              {CONTACT.phone}
+              {contact.phone}
             </a>
             <a
-              href={CONTACT.emailHref}
+              href={contact.emailHref}
               className="hidden items-center gap-2 transition hover:text-aqua-300 sm:flex"
             >
               <FontAwesomeIcon icon={faEnvelope} className="h-3.5 w-3.5" />
-              {CONTACT.email}
+              {contact.email}
             </a>
           </div>
 
@@ -104,7 +106,7 @@ export default function Header() {
               Award-Winning Advertising &amp; Digital Marketing Company
             </span>
             <div className="flex items-center gap-1">
-              {SOCIALS.map((s) => (
+              {contact.socialLinks.map((s) => (
                 <a
                   key={s.name}
                   href={s.href}
@@ -307,7 +309,7 @@ function DropdownPanel({ item }) {
 /* ================= MEGA PANEL — TWO PANEL LAYOUT ================= */
 function MegaPanel({ item, onEnter, onLeave }) {
   const [active, setActive] = useState(0);
-  const col = item.columns[active];
+  const col = item.columns[active] || item.columns[0];
 
   return (
     <motion.div
@@ -320,9 +322,10 @@ function MegaPanel({ item, onEnter, onLeave }) {
       className="absolute inset-x-0 top-full hidden xl:block"
     >
       <div className="mx-auto max-w-[1400px] overflow-hidden rounded-b-3xl border border-line bg-white shadow-[0_35px_90px_-25px_rgba(43,57,144,0.35)]">
-        <div className="grid grid-cols-[300px_1fr]">
+        {/* Panel never taller than the screen; each side scrolls on its own when categories/services grow */}
+        <div className="grid grid-cols-[300px_1fr]" data-lenis-prevent>
           {/* ---------- LEFT: CATEGORY LIST ---------- */}
-          <div className="relative border-r border-line bg-canvas p-4">
+          <div className="mega-scroll relative max-h-[calc(100vh-140px)] overflow-y-auto overscroll-contain border-r border-line bg-canvas p-4">
             <p className="mb-2 px-3 pt-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-mute">
               Service Categories
             </p>
@@ -334,7 +337,8 @@ function MegaPanel({ item, onEnter, onLeave }) {
                     onMouseEnter={() => setActive(i)}
                     onFocus={() => setActive(i)}
                     className={cn(
-                      "group relative flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors duration-200",
+                      "group relative flex w-full items-center gap-3 rounded-xl px-3 text-left transition-colors duration-200",
+                      item.columns.length > 9 ? "py-2" : "py-3",
                       active === i
                         ? "text-brand-600"
                         : "text-ink hover:text-brand-600",
@@ -382,7 +386,7 @@ function MegaPanel({ item, onEnter, onLeave }) {
           </div>
 
           {/* ---------- RIGHT: LINKS ---------- */}
-          <div className="relative flex flex-col p-8">
+          <div className="mega-scroll relative flex max-h-[calc(100vh-140px)] flex-col overflow-y-auto overscroll-contain p-8">
             <AnimatePresence mode="wait">
               <motion.div
                 key={col.title}
@@ -466,6 +470,8 @@ function MegaPanel({ item, onEnter, onLeave }) {
 
 /* ================= MOBILE MENU ================= */
 function MobileMenu({ onClose }) {
+  const contact = useContact();
+  const NAV = useNav();
   const [open, setOpen] = useState(null);
   const [openCol, setOpenCol] = useState(null);
 
@@ -477,7 +483,7 @@ function MobileMenu({ onClose }) {
       className="fixed inset-0 z-40 bg-white xl:hidden"
     >
       <div className="h-[88px]" />
-      <div className="h-[calc(100vh-88px)] overflow-y-auto px-5 pb-28">
+      <div className="h-[calc(100vh-88px)] overflow-y-auto overscroll-contain px-5 pb-28" data-lenis-prevent>
         {NAV.map((item, i) => (
           <motion.div
             key={item.label}
@@ -633,16 +639,16 @@ function MobileMenu({ onClose }) {
 
         <div className="mt-8 space-y-3 text-center">
           <a
-            href={CONTACT.phoneHref}
+            href={contact.phoneHref}
             className="block text-sm font-medium text-ink"
           >
-            {CONTACT.phone}
+            {contact.phone}
           </a>
-          <a href={CONTACT.emailHref} className="block text-sm text-ink-soft">
-            {CONTACT.email}
+          <a href={contact.emailHref} className="block text-sm text-ink-soft">
+            {contact.email}
           </a>
           <div className="flex items-center justify-center gap-3 pt-3">
-            {SOCIALS.map((s) => (
+            {contact.socialLinks.map((s) => (
               <a
                 key={s.name}
                 href={s.href}

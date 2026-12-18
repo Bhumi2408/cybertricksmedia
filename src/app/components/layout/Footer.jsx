@@ -11,7 +11,7 @@ import { config } from "@fortawesome/fontawesome-svg-core";
 import { faPhone, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 
-import { CONTACT, SOCIALS } from "@/app/data/navigation";
+import { useContact } from "./SiteDataProvider";
 
 config.autoAddCss = false;
 
@@ -166,6 +166,7 @@ const PARTICLES = [
 ];
 
 export default function Footer() {
+  const contact = useContact();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
 
@@ -260,57 +261,58 @@ export default function Footer() {
               {/* Contact rows */}
               <div className="mt-6 space-y-3">
                 <a
-                  href={CONTACT.phoneHref}
+                  href={contact.phoneHref}
                   className="group flex items-center gap-3 text-[13.5px] text-white/70 transition hover:text-white"
                 >
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/10 text-aqua-300 transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-aqua-400 group-hover:to-brand-600 group-hover:text-white">
                     <FontAwesomeIcon icon={faPhone} className="h-3 w-3" />
                   </span>
-                  {CONTACT.phone}
+                  {contact.phone}
                 </a>
+                {contact.phone2 && (
                 <a
-                  href="tel:919266612221"
+                  href={contact.phone2Href}
                   className="group flex items-center gap-3 text-[13.5px] text-white/70 transition hover:text-white"
                 >
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/10 text-aqua-300 transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-aqua-400 group-hover:to-brand-600 group-hover:text-white">
                     <FontAwesomeIcon icon={faPhone} className="h-3 w-3" />
                   </span>
-                  +91 92666 12221
+                  {contact.phone2}
                 </a>
+                )}
+                {contact.landline && (
                 <a
-                  href="tel:01146120491"
+                  href={contact.landlineHref}
                   className="group flex items-center gap-3 text-[13.5px] text-white/70 transition hover:text-white"
                 >
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/10 text-aqua-300 transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-aqua-400 group-hover:to-brand-600 group-hover:text-white">
                     <FontAwesomeIcon icon={faPhone} className="h-3 w-3" />
                   </span>
-                  011-461-20491
+                  {contact.landline}
                 </a>
+                )}
 
                 <a
-                  href={CONTACT.emailHref}
+                  href={contact.emailHref}
                   className="group flex items-center gap-3 text-[13.5px] text-white/70 transition hover:text-white"
                 >
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/10 text-plum-300 transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-plum-500 group-hover:to-accent-500 group-hover:text-white">
                     <FontAwesomeIcon icon={faEnvelope} className="h-3 w-3" />
                   </span>
-                  {CONTACT.email}
+                  {contact.email}
                 </a>
 
                 <div className="flex items-start gap-3 text-[13.5px] leading-relaxed text-white/70">
                   <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-white/10 text-accent-300">
                     <MapPin className="size-3.5" />
                   </span>
-                  <span>
-                    201/7, 2nd Floor, Dimension Tower, Vardhaman Market, West
-                    Enclave, Pitampura, Delhi&nbsp;–&nbsp;110034
-                  </span>
+                  <span>{contact.fullAddress}</span>
                 </div>
               </div>
 
               {/* Socials */}
               <div className="mt-6 flex flex-wrap gap-2">
-                {SOCIALS.map((s) => (
+                {contact.socialLinks.map((s) => (
 <a
                     key={s.name}
                     href={s.href}
@@ -453,7 +455,7 @@ export default function Footer() {
 
       {/* ================= FLOATING WHATSAPP ================= */}
       <a
-        href="https://wa.me/9266612221"
+        href={contact.whatsappHref}
         target="_blank"
         rel="noreferrer"
         aria-label="Chat on WhatsApp"
