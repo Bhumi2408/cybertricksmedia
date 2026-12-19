@@ -12,6 +12,7 @@ import { faPhone, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 
 import { useContact } from "./SiteDataProvider";
+import { smoothScrollTo } from "@/app/components/layout/scroll";
 
 config.autoAddCss = false;
 
@@ -181,7 +182,7 @@ export default function Footer() {
     setTimeout(() => setSent(false), 3500);
   };
 
-  const toTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const toTop = () => smoothScrollTo(0);
 
   return (
     <>

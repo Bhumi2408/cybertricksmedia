@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import Link from "next/link";
+import { smoothScrollTo } from "@/app/components/layout/scroll";
 import { motion, useInView } from "motion/react";
 import {
   ArrowRight, ChevronRight, ScrollText, Truck, UserCheck,
@@ -96,7 +97,7 @@ export default function TermsPage() {
     const el = document.getElementById(id);
     if (el) {
       const y = el.getBoundingClientRect().top + window.scrollY - 140;
-      window.scrollTo({ top: y, behavior: "smooth" });
+      smoothScrollTo(y);
     }
   };
 

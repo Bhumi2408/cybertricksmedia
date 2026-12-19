@@ -59,7 +59,8 @@
 }
 
 /* ================= BASE ================= */
-html {
+/* Native smooth scrolling only when Lenis is not running (it fights with Lenis and can make the page stick) */
+html:not(.lenis) {
   scroll-behavior: smooth;
 }
 

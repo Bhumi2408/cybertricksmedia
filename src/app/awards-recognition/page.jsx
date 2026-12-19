@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { lockScroll } from "@/app/components/layout/scroll";
 import { motion, useInView, AnimatePresence } from "motion/react";
 import {
   ArrowRight, ArrowLeft, ChevronRight, Trophy, Medal, Sparkles,
@@ -78,10 +79,10 @@ export default function AwardsPage() {
       if (e.key === "ArrowLeft") prev();
     };
     window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      unlock();
     };
   }, [openIdx, close, next, prev]);
 

@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { motion, useInView } from "motion/react";
+import { smoothScrollTo } from "@/app/components/layout/scroll";
 import {
   ArrowRight, ChevronRight, ShieldCheck, Info, Database, Settings2,
   Cookie, Share2, Lock, UserCheck, Baby, ExternalLink, RefreshCw,
@@ -177,7 +178,7 @@ export default function PrivacyPolicyPage() {
     const el = document.getElementById(id);
     if (el) {
       const y = el.getBoundingClientRect().top + window.scrollY - 140;
-      window.scrollTo({ top: y, behavior: "smooth" });
+      smoothScrollTo(y);
     }
   };
 

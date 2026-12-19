@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { lockScroll } from "@/app/components/layout/scroll";
 import { CheckCircle2, FileText, Loader2, Lock, Mail, Phone, Send, User, X } from "lucide-react";
 
 const WEB3FORMS_ACCESS_KEY = "75064bc8-0384-4b3b-9da8-d29f46f65e7b";
@@ -44,12 +45,11 @@ export default function UnlockModal({ open, onClose, onUnlocked, context, plan =
     if (!open) return;
     const onKey = (e) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     const t = setTimeout(() => firstInput.current?.focus(), 150);
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
+      unlock();
       clearTimeout(t);
     };
   }, [open, close]);

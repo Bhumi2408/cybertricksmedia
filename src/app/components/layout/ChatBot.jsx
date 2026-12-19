@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
+import { lockScroll } from "./scroll";
 import {
   X, SendHorizontal, RotateCcw, Check, CheckCheck, LoaderCircle, Lock, ArrowRight,
 } from "lucide-react";
@@ -337,11 +338,7 @@ export default function ChatBot() {
   // Full-screen on phones → lock page scroll behind it
   useEffect(() => {
     if (!open || !window.matchMedia("(max-width: 639px)").matches) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
+    return lockScroll();
   }, [open]);
 
   const inputDisabled =

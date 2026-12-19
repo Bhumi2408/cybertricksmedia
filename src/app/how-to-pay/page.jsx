@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import { motion, useInView, AnimatePresence } from "motion/react";
+import { smoothScrollTo } from "@/app/components/layout/scroll";
 import {
   ArrowRight,
   ChevronRight,
@@ -173,7 +174,7 @@ export default function HowToPayPage() {
         setLoading(false);
         setDone(response.razorpay_payment_id);
         setForm(EMPTY);
-        window.scrollTo({ top: 400, behavior: "smooth" });
+        smoothScrollTo(400);
       },
     };
 

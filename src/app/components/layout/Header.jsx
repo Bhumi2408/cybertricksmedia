@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { lockScroll } from "./scroll";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { ChevronDown, ChevronRight, Menu, X, ArrowRight } from "lucide-react";
 
@@ -46,10 +47,8 @@ export default function Header() {
   }, [pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    if (!mobileOpen) return;
+    return lockScroll();
   }, [mobileOpen]);
 
   useEffect(() => {

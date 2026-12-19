@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { X, Trophy, ArrowRight, Calendar } from "lucide-react";
+import { lockScroll } from "./layout/scroll";
 
 /* ================= CONFIG ================= */
 const DELAY = 7000; // 7 seconds
@@ -46,13 +47,7 @@ export default function AwardPopup() {
   /* Lock page scroll while open */
   useEffect(() => {
     if (!open) return;
-
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = prev;
-    };
+    return lockScroll();
   }, [open]);
 
   /* Esc to close */
