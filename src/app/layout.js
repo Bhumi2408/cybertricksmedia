@@ -11,8 +11,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
 
-/* Google Tag Manager container — loads on every page */
-const GTM_ID = "GTM-PDXJ366F";
+/* Google Tag Manager containers — load on every page (the second one carries GA4) */
+const GTM_IDS = ["GTM-PDXJ366F", "GTM-WHL7LC97"];
 
 export const metadata = {
   metadataBase: new URL("https://www.cybertricksmedia.com"),
@@ -39,17 +39,20 @@ export default async function RootLayout({ children }) {
       <body style={{ fontFamily: "var(--font-inter)" }}>
         {/* Google Tag Manager (noscript) */}
         <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          />
+          {GTM_IDS.map((id) => (
+            <iframe
+              key={id}
+              src={`https://www.googletagmanager.com/ns.html?id=${id}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+            />
+          ))}
         </noscript>
         {/* Google Tag Manager */}
         <Script id="gtm" strategy="afterInteractive">
           {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());
-(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","${GTM_ID}");`}
+${GTM_IDS.map((id) => `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","${id}");`).join("\n")}`}
         </Script>
         <SiteDataProvider contact={contact} serviceMenu={serviceMenu}>
           <SiteChrome>{children}</SiteChrome>
