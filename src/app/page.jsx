@@ -116,7 +116,8 @@ function JsonLd({ data }) {
 }
 
 export default async function Home() {
-  const { organizationSchema, localBusinessSchema } = buildSchemas(await getSection("contact"));
+  const [contact, home, clients] = await Promise.all([getSection("contact"), getSection("home"), getSection("clients")]);
+  const { organizationSchema, localBusinessSchema } = buildSchemas(contact);
   return (
     <>
       <JsonLd data={organizationSchema} />
@@ -125,16 +126,16 @@ export default async function Home() {
 
       <AwardPopup />
       <HeroBanner />
-      <AboutSection />
+      <AboutSection stats={home.aboutStats} />
       <AIDrivenSection />
-      <ScorecardSection />
+      <ScorecardSection data={home.scorecard} />
       <ServicesSection />
       <WhyChooseSection />
       <TechStackSection />
       <OfferGameSection />
       <RecognitionSection />
       <BrandsSection />
-      <PortfolioSection />
+      <PortfolioSection clients={clients.clients} />
       <AwardsSection />
       <TestimonialsSection />
       <FAQSection />

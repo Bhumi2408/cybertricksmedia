@@ -1,19 +1,20 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Check, Crown, FileText, Lock, MapPin, Minus, Monitor, Search, Share2, Sparkles, Unlock } from "lucide-react";
+import { ArrowRight, Bot, Check, Crown, FileText, Lock, MapPin, Minus, Monitor, Search, Share2, Send, Sparkles } from "lucide-react";
 import { PAYMENT_OPTIONS, inr, instalment, yearlyTotal } from "@/app/data/packages";
 import UnlockModal from "./UnlockModal";
 import { scrollToId } from "./utils";
 
-export const SET_ICONS = { "digital-360": Sparkles, "social-media": Share2, "national-seo": Search, "local-seo": MapPin, website: Monitor };
+export const SET_ICONS = { "digital-360": Sparkles, "social-media": Share2, "national-seo": Search, "local-seo": MapPin, website: Monitor, "ai-services": Bot };
 
 /*
  * ===== PRICING SWITCH =====
  * true  → catalogue mode: prices on cards, "Which package fits?" section,
- *         payment toggle, price rows in the table, full table open (no Unlock Now).
- * false → prices hidden, table shows 3 sections and the rest sits behind "Unlock Now".
+ *         payment toggle, price rows in the table, full table open.
+ * false → prices hidden, table shows 3 sections and the rest stays locked for everyone.
+ *         Filling the form does NOT open it: the lead goes to the sales team, who brief the client.
  * (Price calculator stays hidden either way — see PackagesContent.jsx)
  */
 const SHOW_PRICING = false;
@@ -175,7 +176,7 @@ function QuickPick({ sets: PACKAGE_SETS, onPick }) {
                         <span className="shrink-0 text-right">
                           <span className="block text-[15.5px] font-extrabold text-brand-700">{hasPrice(p) ? inr(p.annual) : CUSTOM}</span>
                           <span className="block text-[12px] text-ink-mute">
-                            {!hasPrice(p) ? "tailored to you" : s.oneTime ? "one-time + GST" : s.instalments ? `or ${inr(instalment(p.annual, monthly))}/mo` : "per year + GST"}
+                            {!hasPrice(p) ? "tailored to you" : s.oneTime ? "one-time + GST" : s.monthly ? "per month + GST" : s.instalments ? `or ${inr(instalment(p.annual, monthly))}/mo` : "per year + GST"}
                           </span>
                         </span>
                         <ArrowRight className="size-4 shrink-0 text-ink-mute transition group-hover:translate-x-1 group-hover:text-accent-500" />
@@ -242,7 +243,7 @@ function PlanCard({ set, plan, index, payment, onQuote, roomy }) {
                   {hasPrice(plan) ? inr(amount) : CUSTOM}
                 </span>
                 <span className={`text-[13px] font-semibold ${featured ? "text-white/60" : "text-ink-mute"}`}>
-                  {hasPrice(plan) && (set.oneTime ? "one-time" : opt.short)}
+                  {hasPrice(plan) && (set.oneTime ? "one-time" : set.monthly ? "/ month" : opt.short)}
                 </span>
               </motion.p>
             </AnimatePresence>
@@ -251,6 +252,8 @@ function PlanCard({ set, plan, index, payment, onQuote, roomy }) {
                 ? "Priced to your requirements"
                 : set.oneTime
                 ? "One-time payment · GST applicable"
+                : set.monthly
+                ? "Monthly plan · GST applicable"
                 : !set.instalments
                 ? "Annual plan · GST applicable"
                 : opt.count === 1
@@ -309,7 +312,7 @@ function PlanCard({ set, plan, index, payment, onQuote, roomy }) {
             featured ? "text-white/70" : "text-ink-mute"
           }`}
         >
-          See every deliverable ↓
+          Compare deliverables ↓
         </button>
       </div>
     </motion.div>
@@ -317,10 +320,10 @@ function PlanCard({ set, plan, index, payment, onQuote, roomy }) {
 }
 
 /* ================= COMPARISON TABLE ================= */
-// Sections shown openly; everything after this sits blurred behind "Unlock Now"
+// Sections shown openly; everything after this stays blurred behind the "Request Full Details" form
 const OPEN_SECTIONS = 3;
 
-function CompareTable({ set, unlocked, onUnlock }) {
+function CompareTable({ set, unlocked, onRequest }) {
   const n = set.plans.length;
   const featuredIdx = set.plans.findIndex((p) => p.id === set.featured);
   // column colour: admin-chosen highlight, else a soft tint for the recommended plan
@@ -336,7 +339,7 @@ function CompareTable({ set, unlocked, onUnlock }) {
   const labelPad = n > 5 ? "px-4" : "px-5";
 
   const priceRow = {
-    label: set.oneTime ? "One-time price (INR)" : set.instalments ? "Annual fee" : "Annual package price (INR)",
+    label: set.oneTime ? "One-time price (INR)" : set.monthly ? "Price per month (INR)" : set.instalments ? "Annual fee" : "Annual package price (INR)",
     values: set.plans.map((p) => (hasPrice(p) ? inr(p.annual) : p.tableOnly ? "" : CUSTOM)),
     strong: true,
     highlight: true,
@@ -437,7 +440,7 @@ function CompareTable({ set, unlocked, onUnlock }) {
       </div>
 
       {lockedSections.length > 0 && (
-        <div className="relative h-[420px] overflow-hidden border-t border-line">
+        <div className="relative h-[420px] overflow-clip border-t border-line">
           {/* blurred preview of the locked sections */}
           <div aria-hidden="true" className="pointer-events-none select-none blur-[6px]">
             <table className="w-full table-fixed border-collapse" style={{ minWidth: minW }}>
@@ -451,18 +454,18 @@ function CompareTable({ set, unlocked, onUnlock }) {
               <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 via-plum-600 to-accent-500 text-white shadow-lg">
                 <Lock className="size-6" />
               </span>
-              <h3 className="mt-5 text-[20px] font-extrabold leading-tight text-ink">See the Full Comparison</h3>
+              <h3 className="mt-5 text-[20px] font-extrabold leading-tight text-ink">Want the Full Details?</h3>
               <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
                 {lockedSections.length} more {lockedSections.length === 1 ? "section" : "sections"} · {lockedRows} deliverables.
-                Share your details to unlock every line of the {set.title} comparison.
+                Share your details and our team will call you and take you through everything included.
               </p>
               <button
                 type="button"
-                onClick={onUnlock}
+                onClick={onRequest}
                 className="group mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand-600 via-plum-600 to-accent-500 px-7 py-3.5 text-[15px] font-semibold text-white shadow-[0_14px_34px_-12px_rgba(224,69,154,0.6)] transition-all duration-300 hover:-translate-y-0.5"
               >
-                <Unlock className="size-4" />
-                Unlock Now
+                <Send className="size-4" />
+                Request Full Details
               </button>
             </div>
           </div>
@@ -497,48 +500,17 @@ function Notes({ set }) {
 }
 
 /* ================= MAIN ================= */
-const UNLOCK_KEY = "ctm-packages-unlocked";
-const UNLOCK_EVENT = "ctm-packages-unlock";
-
-// Remember the unlock on this browser (localStorage), safe for server rendering
-const subscribeUnlock = (cb) => {
-  window.addEventListener("storage", cb);
-  window.addEventListener(UNLOCK_EVENT, cb);
-  return () => {
-    window.removeEventListener("storage", cb);
-    window.removeEventListener(UNLOCK_EVENT, cb);
-  };
-};
-const readUnlock = () => {
-  try {
-    return localStorage.getItem(UNLOCK_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
-
 /* sets = package families from the admin panel (/admin/packages) */
 export default function PricingPlans({ sets, setIndex, setSetIndex }) {
   const set = sets[setIndex] || sets[0];
-  const stored = useSyncExternalStore(subscribeUnlock, readUnlock, () => false);
-  const [justUnlocked, setJustUnlocked] = useState(false); // fallback if storage is blocked
-  const unlocked = SHOW_PRICING || stored || justUnlocked; // catalogue mode = full table open
   const [payment, setPayment] = useState("annual");
 
   const pickSet = (i) => {
     setSetIndex(i);
     scrollToId("plans");
   };
-  // Popup: { plan: null } = unlock the table, { plan } = quote for that plan
+  // Popup: { plan: null } = full details request, { plan } = quote for that plan
   const [form, setForm] = useState(null);
-
-  const handleUnlocked = () => {
-    try {
-      localStorage.setItem(UNLOCK_KEY, "1");
-    } catch {}
-    setJustUnlocked(true);
-    window.dispatchEvent(new Event(UNLOCK_EVENT));
-  };
 
   return (
     <>
@@ -569,7 +541,7 @@ export default function PricingPlans({ sets, setIndex, setSetIndex }) {
                 <PaymentToggle payment={payment} onChange={setPayment} />
               ) : (
                 <p className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-ink-soft ring-1 ring-line">
-                  {set.oneTime ? "One-time prices · GST applicable" : "Annual plans · GST applicable"}
+                  {set.oneTime ? "One-time prices · GST applicable" : set.monthly ? "Monthly plans · GST applicable" : "Annual plans · GST applicable"}
                 </p>
               ))}
           </div>
@@ -588,7 +560,11 @@ export default function PricingPlans({ sets, setIndex, setSetIndex }) {
               {/* 6+ plans in one row get too narrow → 3 per row (2 rows); up to 5 plans stay in a single row on desktop */}
               <div
                 className={`mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 ${
-                  cardPlans(set).length > 5 ? "xl:gap-7" : "xl:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] xl:gap-4"
+                  cardPlans(set).length > 5
+                    ? "xl:gap-7"
+                    : cardPlans(set).length <= 3
+                    ? "mx-auto max-w-5xl xl:gap-7" // e.g. AI Services: 3 cards, keep them from stretching too wide
+                    : "xl:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] xl:gap-4"
                 }`}
               >
                 {cardPlans(set).map((p, i) => (
@@ -612,7 +588,7 @@ export default function PricingPlans({ sets, setIndex, setSetIndex }) {
           </div>
 
           <div className="mt-10">
-            <CompareTable set={set} unlocked={unlocked} onUnlock={() => setForm({ plan: null })} />
+            <CompareTable set={set} unlocked={SHOW_PRICING} onRequest={() => setForm({ plan: null })} />
             <p className="mt-3 text-center text-[12px] text-ink-mute lg:hidden">Swipe the table sideways to see all plans →</p>
             <Notes set={set} />
           </div>
@@ -623,7 +599,6 @@ export default function PricingPlans({ sets, setIndex, setSetIndex }) {
         open={form !== null}
         onClose={() => setForm(null)}
         plan={form?.plan || null}
-        onUnlocked={handleUnlocked}
         context={set.title}
       />
     </>

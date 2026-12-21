@@ -874,7 +874,126 @@ const WEBSITE = {
   ],
 };
 
-export const PACKAGE_SETS = [DIGITAL_360, SOCIAL_MEDIA, NATIONAL_SEO, LOCAL_SEO, WEBSITE];
+/* ===================================================================
+   6) AI SERVICES  (monthly packages + individual AI services rate card)
+   Rate-card prices are kept off the website (pricing is hidden) — rows say "Available separately".
+=================================================================== */
+const A3 = (v) => [...v, ""]; // 3 packages + blank Customized column
+const AI_SEPARATE = A3(Array(3).fill("Available separately"));
+const AI_RATE_CARD = [
+  {
+    title: "AI Content & Video Production (individual services)",
+    rows: [
+      "AI product advertisement reels (per video)",
+      "AI UGC / influencer-style videos (per video)",
+      "AI industrial product explainer (per video)",
+      "AI corporate training videos (per video)",
+      "AI multilingual video dubbing (per minute)",
+      "AI business jingles (per jingle)",
+    ],
+  },
+  {
+    title: "AI Imagery & Brand Assets (individual services)",
+    rows: ["AI product photography (per image)", "AI virtual fashion models (per image)", "AI brand mascot development (per mascot)"],
+  },
+  {
+    title: "AI Assistants & Automation (individual services)",
+    rows: [
+      "AI WhatsApp sales assistant (per setup / year)",
+      "AI telecalling agent (per setup / year)",
+      "AI website chatbot (per setup / year)",
+      "AI business workflow automation (per project / year)",
+    ],
+  },
+  {
+    title: "AI Marketing & Growth (individual services)",
+    rows: ["AI social media management (per month)", "AI SEO & GEO services (per keyword / month)"],
+  },
+];
+
+const AI_SERVICES = {
+  id: "ai-services",
+  tab: "AI Services",
+  title: "AI Services — Monthly AI Packages",
+  subtitle: "Monthly plans · AI reels, creatives, product photography & presenter videos",
+  instalments: false,
+  monthly: true,
+  legend: "Monthly prices in INR, GST extra. ✓ = included · — = not included · Customized = tailored on request.",
+  featured: "ai-brand-growth",
+  plans: [
+    {
+      id: "ai-business-starter",
+      name: "AI Business Starter",
+      annual: 12999,
+      summary: "Best for small businesses and local manufacturers",
+      highlights: [
+        "4 AI product reels (up to 45 secs each)",
+        "6 AI social media creatives",
+        "5 AI product photography images",
+        "Captions and hashtags",
+        "Hindi or English voiceover",
+      ],
+    },
+    {
+      id: "ai-brand-growth",
+      name: "AI Brand Growth",
+      annual: 24999,
+      summary: "Best for established manufacturers and consumer brands",
+      highlights: [
+        "8 AI product reels (up to 45 secs each)",
+        "12 AI social media creatives",
+        "10 AI product photography images",
+        "2 AI presenter videos (up to 90 secs)",
+        "Monthly content strategy",
+        "Social media publishing",
+      ],
+    },
+    {
+      id: "ai-brand-dominator",
+      name: "AI Brand Dominator",
+      annual: 49999,
+      summary: "Best for aggressive brand marketing and D2C businesses",
+      highlights: [
+        "12 premium AI reels (up to 45 secs each)",
+        "4 AI influencer-style advertisements (up to 90 secs)",
+        "16 social media creatives",
+        "20 AI product photography images",
+        "Recurring brand mascot content",
+        "Social media management",
+        "Campaign strategy and reporting",
+      ],
+    },
+    { id: "customized", name: "Customized", annual: null, summary: "", highlights: [], tableOnly: true, highlight: "purple" },
+  ],
+  sections: [
+    {
+      title: "Monthly Deliverables",
+      rows: [
+        ["AI product reels (up to 45 secs each)", A3([4, 8, "12 premium"]), true],
+        ["AI social media creatives", A3([6, 12, 16])],
+        ["AI product photography images", A3([5, 10, 20])],
+        ["AI presenter videos (up to 90 secs)", A3([null, 2, null])],
+        ["AI influencer-style ads (up to 90 secs)", A3([null, null, 4])],
+      ],
+    },
+    {
+      title: "Strategy, Publishing & Extras",
+      rows: [
+        ["Also included", A3(["Captions & hashtags · Hindi or English voiceover", "Monthly content strategy · Social media publishing", "Brand mascot content · Social media management · Campaign strategy & reporting"])],
+        ["Best for", A3(["Small businesses & local manufacturers", "Established manufacturers & consumer brands", "Aggressive brand marketing & D2C businesses"])],
+      ],
+    },
+    ...AI_RATE_CARD.map((g) => ({ title: g.title, rows: rowsOf(g.rows, AI_SEPARATE) })),
+  ],
+  notes: [
+    "Monthly packages: reels are up to 45 secs each; presenter and influencer-style videos are up to 90 secs.",
+    "Individual AI services can be ordered on their own; the final price depends on length, complexity and scope.",
+    "Assistant, agent, chatbot and automation services are priced per setup or project, per year.",
+    "All prices are in INR and exclude GST.",
+  ],
+};
+
+export const PACKAGE_SETS = [DIGITAL_360, SOCIAL_MEDIA, NATIONAL_SEO, LOCAL_SEO, WEBSITE, AI_SERVICES];
 
 /* Pricing FAQ — every answer comes from the sheet's terms & notes */
 export const PACKAGE_FAQS = [

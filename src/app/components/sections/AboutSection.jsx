@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { motion, useInView } from "motion/react";
+import { ABOUT_STATS } from "@/app/data/home";
 import {
   ArrowRight,
   Check,
@@ -149,15 +150,11 @@ const HIGHLIGHTS = [
 
 /* ================= STATS ================= */
 
-const STATS = [
-  { value: "4200+", label: "Happy Clients" },
-  { value: "92%", label: "Satisfaction Rate" },
-  { value: "17+", label: "Years of Expertise" },
-];
+// numbers are managed in Admin → Home Stats (defaults in data/home.js)
 
 /* ================= ABOUT SECTION ================= */
 
-export default function AboutSection() {
+export default function AboutSection({ stats: STATS = ABOUT_STATS }) {
   const ref = useRef(null);
 
   const inView = useInView(ref, {
@@ -647,7 +644,7 @@ export default function AboutSection() {
             >
               {STATS.map((s, i) => (
                 <div
-                  key={s.label}
+                  key={`${s.label}-${i}`}
                   className="flex items-center gap-9"
                 >
                   <div>

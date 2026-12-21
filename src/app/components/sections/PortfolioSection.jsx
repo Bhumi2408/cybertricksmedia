@@ -6,15 +6,16 @@ import { motion, useInView } from "motion/react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { CLIENTS } from "@/app/data/clients";
 
+/* Client logos are managed in Admin → Our Clients (defaults in data/clients.js) */
+
 /* Split into 3 rows */
 const chunk = (arr, n) => {
   const size = Math.ceil(arr.length / n);
   return Array.from({ length: n }, (_, i) => arr.slice(i * size, i * size + size));
 };
 
-const ROWS = chunk(CLIENTS, 3);
-
-export default function PortfolioSection() {
+export default function PortfolioSection({ clients = CLIENTS }) {
+  const ROWS = chunk(clients, 3);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
 

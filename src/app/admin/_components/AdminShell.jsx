@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
-import { Briefcase, ExternalLink, Images, LayoutDashboard, Layers, LogOut, Menu, Package, Phone, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BarChart3, Briefcase, Building2, ExternalLink, Images, Inbox, LayoutDashboard, Layers, LogOut, Menu, Newspaper, Package, Phone, X } from "lucide-react";
 import { api } from "./ui";
 
 export const ADMIN_NAV = [
   { href: "/admin", label: "Dashboard", Icon: LayoutDashboard },
+  { href: "/admin/leads", label: "Lead Inbox", Icon: Inbox },
+  { href: "/admin/home", label: "Home Stats", Icon: BarChart3 },
+  { href: "/admin/clients", label: "Our Clients", Icon: Building2 },
+  { href: "/admin/blogs", label: "Blog", Icon: Newspaper },
   { href: "/admin/jobs", label: "Careers / Jobs", Icon: Briefcase },
   { href: "/admin/gallery", label: "Gallery", Icon: Images },
   { href: "/admin/contact", label: "Contact Details", Icon: Phone },
@@ -19,6 +23,24 @@ export default function AdminShell({ user, children }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
+
+  // number of new leads on the "Lead Inbox" menu item
+  useEffect(() => {
+    let alive = true;
+    const check = () =>
+      api("/api/admin/leads?count=1")
+        .then((r) => alive && setUnread(r.unread || 0))
+        .catch(() => {});
+    check();
+    const t = setInterval(check, 60000);
+    window.addEventListener("ctm-leads-changed", check);
+    return () => {
+      alive = false;
+      clearInterval(t);
+      window.removeEventListener("ctm-leads-changed", check);
+    };
+  }, []);
 
   const logout = async () => {
     try {
@@ -42,7 +64,10 @@ export default function AdminShell({ user, children }) {
           }`}
         >
           <Icon className="size-4.5" />
-          {label}
+          <span className="flex-1">{label}</span>
+          {href === "/admin/leads" && unread > 0 && (
+            <span className="rounded-full bg-green-500 px-2 py-0.5 text-[11px] font-bold text-white">{unread > 99 ? "99+" : unread}</span>
+          )}
         </Link>
       ))}
     </nav>

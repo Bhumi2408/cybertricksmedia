@@ -167,6 +167,7 @@ function packages(d) {
       title: str(s.title, `${n} title`, { required: true, max: 160 }),
       instalments: Boolean(s.instalments),
       oneTime: Boolean(s.oneTime),
+      monthly: Boolean(s.monthly) && !s.oneTime && !s.instalments,
       featured: planIds.has(s.featured) ? s.featured : null,
       plans,
       sections,
@@ -180,11 +181,81 @@ function packages(d) {
   return { sets, faqs };
 }
 
-const SECTION_VALIDATORS = { jobs, gallery, contact, packages };
+/* Home page numbers: About stats (free list) + 4 fixed Scorecard counters */
+const num = (v, field) => {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) fail(`${field} must be a number (0 or more)`);
+  return Math.round(n);
+};
+function home(d) {
+  if (!isObj(d)) fail("Invalid data");
+  if (!Array.isArray(d.aboutStats)) fail("About stats must be a list");
+  if (d.aboutStats.length > 8) fail("About stats: up to 8 allowed");
+  const aboutStats = d.aboutStats.map((s, i) => ({
+    value: str(s?.value, `Stat #${i + 1} number`, { required: true, max: 20 }),
+    label: str(s?.label, `Stat #${i + 1} label`, { required: true, max: 60 }),
+  }));
+  const sc = isObj(d.scorecard) ? d.scorecard : {};
+  const card = (k, name, extra = []) => {
+    const c = isObj(sc[k]) ? sc[k] : {};
+    const out = { value: num(c.value, `${name} number`), label: str(c.label, `${name} label`, { required: true, max: 60 }) };
+    for (const e of extra) out[e] = str(c[e], `${name} ${e}`, { max: 200 });
+    return out;
+  };
+  return {
+    aboutStats,
+    scorecard: {
+      leads: card("leads", "Big card", ["desc"]),
+      years: card("years", "Years card"),
+      campaigns: card("campaigns", "Campaigns card"),
+      live: card("live", "Live card", ["badge"]),
+    },
+  };
+}
+
+/* Client logos (home page "Our Portfolio" marquee) */
+function clients(d) {
+  if (!isObj(d) || !Array.isArray(d.clients)) fail("Clients must be a list");
+  return {
+    clients: d.clients.map((c, i) => ({
+      name: str(c?.name, `Client #${i + 1} name`, { required: true, max: 120 }),
+      img: str(c?.img, `Client #${i + 1} logo`, { required: true, max: 500 }),
+    })),
+  };
+}
+
+const SECTION_VALIDATORS = { jobs, gallery, contact, packages, home, clients };
 
 export function validateSection(key, data) {
   base(data);
   return SECTION_VALIDATORS[key](data);
+}
+
+/* ================= BLOG POSTS ================= */
+export function validateBlog(d) {
+  base(d);
+  if (!isObj(d)) fail("Invalid post");
+  const publishDate = str(d.publishDate, "Publish date", { max: 10 });
+  if (publishDate && !/^\d{4}-\d{2}-\d{2}$/.test(publishDate)) fail("Publish date must look like 2026-12-19");
+  const seo = isObj(d.seo) ? d.seo : {};
+  return {
+    title: str(d.title, "Title", { required: true, max: 200 }),
+    excerpt: str(d.excerpt, "Short summary", { max: 600 }),
+    category: str(d.category, "Category", { max: 60 }),
+    author: str(d.author, "Author", { max: 100 }),
+    publishDate,
+    date: str(d.date, "Date text", { max: 60 }),
+    image: str(d.image, "Cover image", { max: 500 }),
+    imageAlt: str(d.imageAlt, "Cover image description", { max: 200 }),
+    content: str(d.content, "Content", { required: true, max: 200000 }),
+    published: d.published !== false,
+    seo: {
+      title: str(seo.title, "SEO title", { max: 200 }),
+      description: str(seo.description, "SEO description", { max: 400 }),
+      keywords: strList(seo.keywords, "SEO keywords").slice(0, 30),
+      ogImage: str(seo.ogImage, "Social share image", { max: 500 }),
+    },
+  };
 }
 
 /* ================= PAGES ================= */

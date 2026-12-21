@@ -6,6 +6,7 @@ export const BLOGS = [
       "Running social, SEO and ads as separate efforts is costing you reach. Here's why brands winning in 2026 treat marketing as one connected system.",
     category: "Strategy",
     date: "September 2026",
+    publishDate: "2026-09-01",
     image: "/blog/integrated-marketing-2026.jpg",
     content: `
 Most brands still run their **social media**, **SEO** and **paid ads** as three separate teams with three separate goals. That worked ten years ago. It doesn't work anymore.

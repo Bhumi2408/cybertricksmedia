@@ -222,15 +222,25 @@ function FamilyEditor({ set, index, count, onChange, onMove, onRemove }) {
               options={plans.map((p) => ({ value: p.id, label: p.name }))}
             />
           </Field>
-          <Field label="ID" hint="Internal name (digital-360, social-media, national-seo, local-seo pick their icon by this)">
+          <Field label="ID" hint="Internal name (digital-360, social-media, national-seo, local-seo, website, ai-services pick their icon by this)">
             <TextInput value={set.id} onChange={(v) => patch({ id: v.toLowerCase().replace(/[^a-z0-9-]/g, "-") })} />
           </Field>
-          <div className="flex items-end pb-2">
-            <Toggle checked={set.instalments} onChange={(v) => patch({ instalments: v, ...(v ? { oneTime: false } : {}) })} label="Allow instalments (half-yearly / quarterly / monthly)" />
-          </div>
-          <div className="flex items-end pb-2">
-            <Toggle checked={Boolean(set.oneTime)} onChange={(v) => patch({ oneTime: v, ...(v ? { instalments: false } : {}) })} label="One-time price (not yearly) — e.g. websites" />
-          </div>
+          <Field label="Price type" hint="How the plan prices are shown on the website">
+            <Select
+              value={set.oneTime ? "one-time" : set.monthly ? "monthly" : "yearly"}
+              onChange={(v) => patch({ oneTime: v === "one-time", monthly: v === "monthly", ...(v !== "yearly" ? { instalments: false } : {}) })}
+              options={[
+                { value: "yearly", label: "Yearly price (e.g. marketing, SEO)" },
+                { value: "one-time", label: "One-time price (e.g. websites)" },
+                { value: "monthly", label: "Monthly price (e.g. AI services)" },
+              ]}
+            />
+          </Field>
+          {!set.oneTime && !set.monthly && (
+            <div className="flex items-end pb-2">
+              <Toggle checked={set.instalments} onChange={(v) => patch({ instalments: v })} label="Allow instalments (half-yearly / quarterly / monthly)" />
+            </div>
+          )}
           <Field label="Table legend" className="sm:col-span-2 lg:col-span-3">
             <TextInput value={set.legend} onChange={(v) => patch({ legend: v })} />
           </Field>
@@ -311,7 +321,7 @@ function FamilyEditor({ set, index, count, onChange, onMove, onRemove }) {
                 {p.annual === null || p.annual === undefined ? (
                   <p className="rounded-lg bg-white px-3 py-2 text-[13px] text-ink-soft ring-1 ring-line">Price: <b>Custom quote</b> (no fixed price)</p>
                 ) : (
-                  <Field label={set.oneTime ? "One-time price (₹)" : "Annual price (₹)"} hint={inr(p.annual)}>
+                  <Field label={set.oneTime ? "One-time price (₹)" : set.monthly ? "Monthly price (₹)" : "Annual price (₹)"} hint={inr(p.annual)}>
                     <NumberInput min={0} value={p.annual} onChange={(v) => setPlan(pi, { annual: v })} />
                   </Field>
                 )}

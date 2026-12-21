@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { lockScroll } from "./scroll";
+import { saveLead } from "@/app/lib/leads";
 import {
   X, SendHorizontal, RotateCcw, Check, CheckCheck, LoaderCircle, Lock, ArrowRight,
 } from "lucide-react";
@@ -243,6 +244,8 @@ export default function ChatBot() {
   const submit = async () => {
     if (status === "sending" || done) return;
     setStatus("sending");
+    // copy to Admin → Lead Inbox
+    saveLead("chatbot", { Name: answers.name, Phone: answers.phone, Service: answers.service, "Monthly budget": answers.budget, Duration: answers.duration });
     try {
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",

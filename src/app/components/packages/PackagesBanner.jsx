@@ -94,7 +94,7 @@ export default function PackagesBanner({ count }) {
               className="mt-7 inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.14em] text-aqua-300 backdrop-blur-sm"
             >
               <BadgeCheck className="size-3.5" />
-              Marketing, SEO &amp; Website Plans · Clear Deliverables
+              Marketing, SEO, Website &amp; AI Plans · Clear Deliverables
             </motion.span>
 
             <motion.h1
@@ -115,7 +115,7 @@ export default function PackagesBanner({ count }) {
               transition={{ duration: 0.8, delay: 0.34 }}
               className="mt-6 max-w-xl text-[16.5px] leading-relaxed text-white/60"
             >
-              360° AI-enabled digital marketing, social media, national SEO, local SEO and website design &amp; development packages —
+              360° AI-enabled digital marketing, social media, national SEO, local SEO, website design &amp; development and AI services packages —
               every deliverable listed. Compare plans side by side and get a quote tailored to your business.
             </motion.p>
 

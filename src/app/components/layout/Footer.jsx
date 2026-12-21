@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useInView } from "motion/react";
-import { ArrowRight, ArrowUp, Send, Check, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUp, MapPin } from "lucide-react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { config } from "@fortawesome/fontawesome-svg-core";
@@ -170,17 +170,6 @@ export default function Footer() {
   const contact = useContact();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
-
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
-
-  const subscribe = (e) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    setSent(true);
-    setEmail("");
-    setTimeout(() => setSent(false), 3500);
-  };
 
   const toTop = () => smoothScrollTo(0);
 

@@ -2,89 +2,12 @@
 
 import { useRef } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { motion, useInView } from "motion/react";
 import { ChevronRight, Calendar, Tag, ArrowRight, Sparkles } from "lucide-react";
-import { BLOGS } from "@/app/data/blogs";
+import BlogContent, { blogDate } from "@/app/components/blog/BlogContent";
 
 
-/* ================= MINI PARSER — bold **, link [text](url), image ![alt](src) ================= */
-function parseInline(text, keyPrefix) {
-  const parts = [];
-  const regex = /(\*\*(.+?)\*\*)|(\[(.+?)\]\((.+?)\))/g;
-  let lastIndex = 0;
-  let match;
-  let idx = 0;
-
-  while ((match = regex.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push(text.slice(lastIndex, match.index));
-    }
-    if (match[1]) {
-      parts.push(<strong key={`${keyPrefix}-b-${idx}`} className="font-bold text-ink">{match[2]}</strong>);
-    } else if (match[3]) {
-      parts.push(
-        <Link key={`${keyPrefix}-l-${idx}`} href={match[5]} className="font-semibold text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-accent-600">
-          {match[4]}
-        </Link>
-      );
-    }
-    idx++;
-    lastIndex = regex.lastIndex;
-  }
-  if (lastIndex < text.length) parts.push(text.slice(lastIndex));
-  return parts;
-}
-
-function renderContent(content) {
-  const blocks = content.trim().split(/\n\s*\n/);
-
-  return blocks.map((block, i) => {
-    const trimmed = block.trim();
-
-    const imgMatch = trimmed.match(/^!\[(.*?)\]\((.+?)\)$/);
-    if (imgMatch) {
-      return (
-        <div key={i} className="my-8 overflow-hidden rounded-[22px] shadow-[0_25px_55px_-20px_rgba(43,57,144,0.3)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={imgMatch[2]} alt={imgMatch[1]} className="h-auto w-full object-cover" />
-        </div>
-      );
-    }
-
-    if (trimmed.startsWith("## ")) {
-      return (
-        <h2 key={i} className="mt-10 mb-4 text-[24px] font-extrabold leading-tight tracking-tight text-ink sm:text-[28px]">
-          {parseInline(trimmed.replace(/^## /, ""), i)}
-        </h2>
-      );
-    }
-
-    if (trimmed.split("\n").every((l) => l.trim().startsWith("- "))) {
-      const items = trimmed.split("\n").map((l) => l.replace(/^- /, ""));
-      return (
-        <ul key={i} className="my-5 space-y-2.5 pl-1">
-          {items.map((item, j) => (
-            <li key={j} className="flex items-start gap-3 text-[15.5px] leading-relaxed text-ink-soft">
-              <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent-500" />
-              <span>{parseInline(item, `${i}-${j}`)}</span>
-            </li>
-          ))}
-        </ul>
-      );
-    }
-
-    return (
-      <p key={i} className="mb-5 text-[15.5px] leading-relaxed text-ink-soft">
-        {parseInline(trimmed, i)}
-      </p>
-    );
-  });
-}
-
-export default function BlogDetailClient({ slug }) {
-  const blog = BLOGS.find((b) => b.slug === slug);
-  if (!blog) return notFound();
+export default function BlogDetailClient({ blog }) {
 
   const bodyRef = useRef(null);
   const bodyInView = useInView(bodyRef, { once: true, margin: "-100px" });
@@ -145,7 +68,7 @@ export default function BlogDetailClient({ slug }) {
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-[13px] font-semibold text-white backdrop-blur-sm">
               <Calendar className="size-3.5 text-aqua-300" />
-              {blog.date}
+              {blogDate(blog)}
             </span>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-[13px] font-semibold text-white backdrop-blur-sm">
               <Tag className="size-3.5 text-aqua-300" />
@@ -162,24 +85,26 @@ export default function BlogDetailClient({ slug }) {
       ============================================================ */}
       <section className="relative overflow-hidden bg-canvas py-16">
         <div className="container-x relative z-10 max-w-4xl">
+          {blog.image && (
           <motion.div
             initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
-            className="overflow-hidden rounded-[26px] shadow-[0_30px_65px_-25px_rgba(43,57,144,0.35)]"
+            className="mb-10 overflow-hidden rounded-[26px] shadow-[0_30px_65px_-25px_rgba(43,57,144,0.35)]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={blog.image} alt={blog.title} className="h-auto w-full object-cover" />
+            <img src={blog.image} alt={blog.imageAlt || blog.title} className="h-auto w-full object-cover" />
           </motion.div>
+          )}
 
           <motion.div
             ref={bodyRef}
             initial={{ opacity: 0, y: 26 }}
             animate={bodyInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.7 }}
-            className="mt-10 rounded-[28px] border border-line bg-white p-8 sm:p-11"
+            className="rounded-[28px] border border-line bg-white p-8 sm:p-11"
           >
-            {renderContent(blog.content)}
+            <BlogContent content={blog.content} />
           </motion.div>
 
           <motion.div
@@ -202,7 +127,7 @@ export default function BlogDetailClient({ slug }) {
                     Want a strategy built around your brand?
                   </h3>
                   <p className="mt-2 max-w-md text-[15px] text-ink-soft">
-                    Let's talk about where your marketing stands today and where it
+                    Let&apos;s talk about where your marketing stands today and where it
                     could go.
                   </p>
                 </div>

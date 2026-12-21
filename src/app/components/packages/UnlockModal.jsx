@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { lockScroll } from "@/app/components/layout/scroll";
-import { CheckCircle2, FileText, Loader2, Lock, Mail, Phone, Send, User, X } from "lucide-react";
+import { saveLead } from "@/app/lib/leads";
+import { CheckCircle2, FileText, Loader2, Mail, Phone, Send, User, X } from "lucide-react";
 
 const WEB3FORMS_ACCESS_KEY = "75064bc8-0384-4b3b-9da8-d29f46f65e7b";
 const EMPTY = { name: "", email: "", phone: "" };
@@ -25,8 +26,9 @@ function Field({ Icon, label, error, inputRef, ...props }) {
   );
 }
 
-// plan = null → "Unlock Now" (comparison table); plan = {...} → "Get a Quote" for that plan
-export default function UnlockModal({ open, onClose, onUnlocked, context, plan = null }) {
+// plan = null → "Request Full Details" (comparison table); plan = {...} → "Get a Quote" for that plan.
+// Submitting only sends the lead — the table stays locked and the sales team briefs the client.
+export default function UnlockModal({ open, onClose, context, plan = null }) {
   const isQuote = Boolean(plan);
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
@@ -73,6 +75,10 @@ export default function UnlockModal({ open, onClose, onUnlocked, context, plan =
     e.preventDefault();
     if (!validate() || status === "sending") return;
     setStatus("sending");
+    // copy to Admin → Lead Inbox
+    saveLead(isQuote ? "package-quote" : "package-unlock", {
+      Name: form.name.trim(), Email: form.email.trim(), Phone: form.phone.trim(), "Package family": context, ...(isQuote && { Plan: plan.name }),
+    });
     try {
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
@@ -81,7 +87,7 @@ export default function UnlockModal({ open, onClose, onUnlocked, context, plan =
           access_key: WEB3FORMS_ACCESS_KEY,
           subject: isQuote
             ? `Quote Request: ${context} — ${plan.name} — ${form.name.trim()}`
-            : `Packages Comparison Unlocked — ${form.name.trim()}`,
+            : `Package Details Request: ${context} — ${form.name.trim()}`,
           from_name: "Cybertricks Media Website",
           name: form.name.trim(),
           email: form.email.trim(),
@@ -90,7 +96,7 @@ export default function UnlockModal({ open, onClose, onUnlocked, context, plan =
           ...(isQuote && { package_plan: plan.name }),
           message: isQuote
             ? `Requested a quote for "${plan.name}" (${context}) from the Our Packages page.`
-            : `Unlocked the full package comparison on the Our Packages page (viewing: ${context}).`,
+            : `Requested the full package details for ${context} from the Our Packages page. The comparison table stays locked — please call and brief them.`,
           page: "/our-packages",
         }),
       });
@@ -98,8 +104,7 @@ export default function UnlockModal({ open, onClose, onUnlocked, context, plan =
       if (!result.success) throw new Error(result.message || "Submission failed");
       setStatus("done");
       setForm(EMPTY);
-      onUnlocked();
-      setTimeout(close, isQuote ? 2200 : 1400);
+      setTimeout(close, 2600);
     } catch (err) {
       console.error("Unlock form error:", err);
       setStatus("error");
@@ -140,10 +145,10 @@ export default function UnlockModal({ open, onClose, onUnlocked, context, plan =
                 <X className="size-4" />
               </button>
               <span className="grid size-12 place-items-center rounded-2xl bg-white/15">
-                {isQuote ? <FileText className="size-5" /> : <Lock className="size-5" />}
+                {isQuote ? <FileText className="size-5" /> : <Phone className="size-5" />}
               </span>
               <h3 id="unlock-title" className="mt-4 text-[22px] font-extrabold leading-tight">
-                {isQuote ? "Get a Quote" : "Unlock the Full Comparison"}
+                {isQuote ? "Get a Quote" : "Request Full Details"}
               </h3>
               {isQuote && (
                 <p className="mt-2 inline-flex rounded-full bg-white/15 px-3 py-1 text-[12.5px] font-semibold">
@@ -153,18 +158,18 @@ export default function UnlockModal({ open, onClose, onUnlocked, context, plan =
               <p className="mt-1.5 text-[14px] leading-relaxed text-white/75">
                 {isQuote
                   ? "Share your details and our team will send you a tailored quote for this plan."
-                  : "Share your details to see every deliverable. Our team may reach out to help you pick the right plan."}
+                  : "Share your details and our team will call you to explain everything included and help you pick the right plan."}
               </p>
             </div>
 
             {status === "done" ? (
               <div className="flex flex-col items-center px-7 py-10 text-center">
                 <CheckCircle2 className="size-12 text-aqua-500" />
-                <p className="mt-4 text-[18px] font-extrabold text-ink">{isQuote ? "Request Sent!" : "Unlocked!"}</p>
+                <p className="mt-4 text-[18px] font-extrabold text-ink">Request Sent!</p>
                 <p className="mt-1 text-[14px] text-ink-soft">
                   {isQuote
                     ? "Thank you — our team will contact you shortly with your quote."
-                    : "Thank you — the full comparison is now open."}
+                    : "Thank you — our team will contact you shortly with the full package details."}
                 </p>
               </div>
             ) : (
@@ -217,12 +222,10 @@ export default function UnlockModal({ open, onClose, onUnlocked, context, plan =
                 >
                   {status === "sending" ? (
                     <Loader2 className="size-4 animate-spin" />
-                  ) : isQuote ? (
-                    <Send className="size-4" />
                   ) : (
-                    <Lock className="size-4" />
+                    <Send className="size-4" />
                   )}
-                  {status === "sending" ? "Sending…" : isQuote ? "Request My Quote" : "Unlock Now"}
+                  {status === "sending" ? "Sending…" : isQuote ? "Request My Quote" : "Request a Call"}
                 </button>
                 <p className="text-center text-[12px] text-ink-mute">We respect your privacy. No spam, ever.</p>
               </form>

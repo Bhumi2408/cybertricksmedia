@@ -3,6 +3,7 @@
 import { useRef, useEffect, useState } from "react";
 import { motion, useInView } from "motion/react";
 import { Zap, Rocket, Target, Activity, ArrowUpRight } from "lucide-react";
+import { SCORECARD } from "@/app/data/home";
 
 /* ================= COUNTER HOOK ================= */
 function useCounter(target, start, duration = 2000) {
@@ -36,14 +37,15 @@ const PARTICLES = [
   { top: "45%", left: "95%", color: "bg-accent-300", dur: 19, dx: 30, dy: 45 },
 ];
 
-export default function ScorecardSection() {
+export default function ScorecardSection({ data = SCORECARD }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-120px" });
 
-  const leads = useCounter(2243198, inView, 2400);
-  const years = useCounter(17, inView, 1600);
-  const camps = useCounter(7214, inView, 2000);
-  const live = useCounter(4146, inView, 2200);
+  // numbers & labels are managed in Admin → Home Stats
+  const leads = useCounter(data.leads.value, inView, 2400);
+  const years = useCounter(data.years.value, inView, 1600);
+  const camps = useCounter(data.campaigns.value, inView, 2000);
+  const live = useCounter(data.live.value, inView, 2200);
 
   return (
     <section
@@ -157,11 +159,10 @@ export default function ScorecardSection() {
                 {leads}
               </p>
               <p className="mt-3 text-[17px] font-semibold text-white">
-                Leads Unlocked
+                {data.leads.label}
               </p>
               <p className="mt-1.5 max-w-xs text-[14px] leading-relaxed text-white/55">
-                Qualified enquiries driven straight into our clients&apos;
-                pipelines.
+                {data.leads.desc}
               </p>
             </div>
 
@@ -251,7 +252,7 @@ export default function ScorecardSection() {
                   {years}
                 </p>
                 <p className="mt-2 text-[14.5px] font-semibold text-white/85">
-                  Years in the Game
+                  {data.years.label}
                 </p>
               </div>
             </div>
@@ -278,7 +279,7 @@ export default function ScorecardSection() {
                 {camps}
               </p>
               <p className="mt-2 text-[14.5px] font-semibold">
-                Campaigns Delivered
+                {data.campaigns.label}
               </p>
 
               <div className="mt-5 flex gap-1.5">
@@ -310,14 +311,14 @@ export default function ScorecardSection() {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-400 opacity-75" />
                   <span className="relative inline-flex size-1.5 rounded-full bg-accent-400" />
                 </span>
-                Live Now
+                {data.live.badge || "Live Now"}
               </span>
 
               <p className="mt-4 text-[38px] font-extrabold leading-none tracking-tight text-white sm:text-[44px]">
                 {live}
               </p>
               <p className="mt-2 text-[14.5px] font-semibold text-white/85">
-                Brands Scaling With Us
+                {data.live.label}
               </p>
             </div>
 

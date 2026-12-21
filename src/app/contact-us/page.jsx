@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { saveLead } from "@/app/lib/leads";
 import { motion, useInView, AnimatePresence } from "motion/react";
 import {
   ArrowRight, ChevronRight, Send, Check, MapPin, Clock,
@@ -180,6 +181,9 @@ useEffect(() => {
 
   const submit = async (e) => {
   e.preventDefault();
+
+  // copy to Admin → Lead Inbox
+  saveLead("contact", { Name: form.name, Company: form.company, Email: form.email, Phone: form.phone, Service: form.service, Budget: form.budget, Message: form.message });
 
   try {
     const response = await fetch("https://api.web3forms.com/submit", {

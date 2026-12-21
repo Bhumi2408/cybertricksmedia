@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { saveLead } from "@/app/lib/leads";
 import { motion, useInView } from "motion/react";
 import { Send, Loader2, Sparkles, AlertCircle } from "lucide-react";
 
@@ -21,6 +22,14 @@ export default function ApplyForm({ jobs: JOBS = [] }) {
     setError("");
 
     const formData = new FormData(e.target);
+    if (!formData.get("botcheck")) {
+      // copy to Admin → Lead Inbox
+      const v = (k) => String(formData.get(k) || "");
+      saveLead("career", {
+        Name: v("name"), Email: v("email"), Phone: v("phone"), Position: v("position"),
+        Experience: v("experience"), "Current / Expected CTC": v("ctc"), "Portfolio / LinkedIn": v("portfolio"), Message: v("message"),
+      });
+    }
     formData.append("access_key", WEB3FORMS_KEY);
 
     try {

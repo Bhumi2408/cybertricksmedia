@@ -2,6 +2,7 @@
 
 import { useRef, useState, forwardRef, useEffect } from "react";
 import Link from "next/link";
+import { saveLead } from "@/app/lib/leads";
 import { motion, useInView, AnimatePresence } from "motion/react";
 import {
   ArrowRight,
@@ -1018,6 +1019,10 @@ const ApplySection = forwardRef(function ApplySection(_props, ref) {
         // honeypot field required by Web3Forms spam protection — must stay empty
         botcheck: "",
       };
+
+      // copy to Admin → Lead Inbox (everything except the Web3Forms settings)
+      const { access_key: _k, subject: _s, from_name: _f, botcheck: _b, ...leadFields } = payload;
+      saveLead("award-show", leadFields);
 
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",

@@ -1,6 +1,5 @@
 import { SITE_URL, SITE_NAME } from "@/app/data/site";
-import { getPages, getSection } from "@/server/cms";
-import { BLOGS } from "@/app/data/blogs";
+import { getBlogs, getPages, getSection } from "@/server/cms";
 import { withLinks } from "@/app/data/contact";
 
 /* /llms.txt — plain-text guide to the site for AI assistants / answer engines.
@@ -10,7 +9,7 @@ export const revalidate = 300;
 const name = (d) => d.eyebrow || d.title;
 
 export async function GET() {
-  const [{ categories: CATEGORIES, services: SERVICE_PAGES }, contactData] = await Promise.all([getPages(), getSection("contact")]);
+  const [{ categories: CATEGORIES, services: SERVICE_PAGES }, contactData, BLOGS] = await Promise.all([getPages(), getSection("contact"), getBlogs()]);
   const CONTACT = withLinks(contactData);
   const lines = [];
   lines.push(`# ${SITE_NAME}`);

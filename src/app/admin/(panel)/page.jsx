@@ -1,20 +1,29 @@
 import Link from "next/link";
-import { ArrowRight, Briefcase, Images, Layers, Package, Phone } from "lucide-react";
-import { getPages, getSection } from "@/server/cms";
+import { ArrowRight, BarChart3, Briefcase, Building2, Images, Inbox, Layers, Newspaper, Package, Phone } from "lucide-react";
+import { getBlogs, getPages, getSection } from "@/server/cms";
 import { isDbConfigured } from "@/server/db";
+import { unreadLeads } from "@/server/leads";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
-  const [jobs, gallery, packages, pages] = await Promise.all([
+  const [jobs, gallery, packages, pages, home, clients, blogs, unread] = await Promise.all([
     getSection("jobs"),
     getSection("gallery"),
     getSection("packages"),
     getPages(),
+    getSection("home"),
+    getSection("clients"),
+    getBlogs(),
+    isDbConfigured() ? unreadLeads().catch(() => 0) : 0,
   ]);
   const liveJobs = jobs.jobs.filter((j) => j.active !== false);
 
   const cards = [
+    { href: "/admin/leads", Icon: Inbox, title: "Lead Inbox", stat: unread ? `${unread} new enquir${unread === 1 ? "y" : "ies"}` : "No new enquiries", desc: "Every form on the website — contact, careers, packages, chatbot, award show and more — in one place." },
+    { href: "/admin/home", Icon: BarChart3, title: "Home Stats", stat: `${home.aboutStats.length} about stats · 4 scorecard numbers`, desc: "The numbers on the home page (happy clients, years, campaigns, leads)." },
+    { href: "/admin/clients", Icon: Building2, title: "Our Clients", stat: `${clients.clients.length} client logos`, desc: "Add, rename, reorder or remove the client logos on the home page." },
+    { href: "/admin/blogs", Icon: Newspaper, title: "Blog", stat: `${blogs.length} published post${blogs.length === 1 ? "" : "s"}`, desc: "Write, edit and delete blog posts, with SEO settings for each." },
     { href: "/admin/jobs", Icon: Briefcase, title: "Careers / Jobs", stat: `${liveJobs.length} live job posts`, desc: "Add, edit, hide or remove job openings on the Careers page." },
     { href: "/admin/gallery", Icon: Images, title: "Gallery", stat: `${gallery.items.length} photos & videos`, desc: "Upload photos and videos, set categories and order." },
     { href: "/admin/contact", Icon: Phone, title: "Contact Details", stat: "Phone · Email · Address", desc: "Used in the header, footer, contact page and Google schema." },
