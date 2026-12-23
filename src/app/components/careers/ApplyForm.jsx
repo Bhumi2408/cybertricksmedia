@@ -3,52 +3,36 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveLead } from "@/app/lib/leads";
+import { sendForm } from "@/app/lib/sendForm";
 import { motion, useInView } from "motion/react";
-import { Send, Loader2, Sparkles, AlertCircle } from "lucide-react";
+import { Send, Loader2, Sparkles, MapPin } from "lucide-react";
 
-/* ================= CONFIG ================= */
-const WEB3FORMS_KEY = "75064bc8-0384-4b3b-9da8-d29f46f65e7b"; // 👈 web3forms.com se key le kar yahan paste karo
 
 export default function ApplyForm({ jobs: JOBS = [] }) {
   const router = useRouter();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const busy = useRef(false);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
+    if (busy.current) return; // one click = one application
+    busy.current = true;
     setLoading(true);
-    setError("");
 
     const formData = new FormData(e.target);
     if (!formData.get("botcheck")) {
-      // copy to Admin → Lead Inbox
       const v = (k) => String(formData.get(k) || "");
+      // copy to Admin → Lead Inbox
       saveLead("career", {
         Name: v("name"), Email: v("email"), Phone: v("phone"), Position: v("position"),
-        Experience: v("experience"), "Current / Expected CTC": v("ctc"), "Portfolio / LinkedIn": v("portfolio"), Message: v("message"),
+        Experience: v("experience"), "Current CTC": v("current_ctc"), "Expected CTC": v("expected_ctc"), "Portfolio / LinkedIn": v("portfolio"), Message: v("message"),
       });
+      // email via Web3Forms — runs in the background, no waiting
+      sendForm(Object.fromEntries(formData));
     }
-    formData.append("access_key", WEB3FORMS_KEY);
-
-    try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        router.push("/thank-you?type=application");
-      } else {
-        setError(data.message || "Something went wrong. Please try again.");
-        setLoading(false);
-      }
-    } catch {
-      setError("Network error. Please check your connection and try again.");
-      setLoading(false);
-    }
+    router.push("/thank-you?type=application");
   };
 
   return (
@@ -112,6 +96,15 @@ export default function ApplyForm({ jobs: JOBS = [] }) {
             <input type="hidden" name="from_name" value="Cybertricks Careers" />
             <input type="checkbox" name="botcheck" className="hidden" style={{ display: "none" }} />
 
+            {/* Work-location note */}
+            <div className="mb-7 flex items-start gap-3 rounded-2xl border border-amber-300/40 bg-amber-400/15 px-4 py-3.5 text-[13.5px] leading-relaxed text-amber-100">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-amber-300" />
+              <p>
+                <strong className="font-bold text-amber-200">On-site roles only:</strong> all positions are work-from-office. Remote / work from
+                home is not available. <strong className="font-bold text-amber-200">Preferred location: Delhi.</strong>
+              </p>
+            </div>
+
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Full Name" name="name" placeholder="Your full name" required />
               <Field label="Email Address" name="email" type="email" placeholder="you@email.com" required />
@@ -144,14 +137,9 @@ export default function ApplyForm({ jobs: JOBS = [] }) {
               </div>
 
               <Field label="Total Experience" name="experience" placeholder="e.g. 2 years" required />
-              <Field label="Current / Expected CTC" name="ctc" placeholder="e.g. 4.5 LPA" />
-              <Field
-                label="Portfolio / LinkedIn URL"
-                name="portfolio"
-                type="url"
-                placeholder="https://"
-                className="sm:col-span-2"
-              />
+              <Field label="Current CTC" name="current_ctc" placeholder="e.g. 4.5 LPA (or Fresher)" required />
+              <Field label="Expected CTC" name="expected_ctc" placeholder="e.g. 6 LPA" required />
+              <Field label="Portfolio / LinkedIn URL" name="portfolio" type="url" placeholder="https://" />
 
               {/* Message */}
               <div className="sm:col-span-2">
@@ -179,18 +167,6 @@ export default function ApplyForm({ jobs: JOBS = [] }) {
               </a>{" "}
               with your name in the subject line.
             </p>
-
-            {/* Error */}
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-5 flex items-center gap-2.5 rounded-2xl border border-red-400/30 bg-red-500/15 px-4 py-3.5 text-[13.5px] text-red-200"
-              >
-                <AlertCircle className="size-4 shrink-0" />
-                {error}
-              </motion.div>
-            )}
 
             {/* Submit */}
             <button

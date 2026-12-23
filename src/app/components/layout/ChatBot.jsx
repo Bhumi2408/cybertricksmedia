@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { lockScroll } from "./scroll";
 import { saveLead } from "@/app/lib/leads";
+import { sendForm } from "@/app/lib/sendForm";
 import {
   X, SendHorizontal, RotateCcw, Check, CheckCheck, LoaderCircle, Lock, ArrowRight,
 } from "lucide-react";
@@ -15,7 +16,6 @@ import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
    Leads go to the same Web3Forms inbox as the contact-page form. */
 
 /* ================= CONFIG ================= */
-const WEB3FORMS_ACCESS_KEY = "75064bc8-0384-4b3b-9da8-d29f46f65e7b";
 const WHATSAPP = "https://wa.me/919266612221";
 const TEASER_DELAY = 4000; // "Hi 👋" bubble appears after 4s
 const TEASER_KEY = "ctm-chat-teaser-seen";
@@ -151,6 +151,7 @@ export default function ChatBot() {
   const inputRef = useRef(null);
   const runId = useRef(0); // bumps on restart/unmount → cancels pending bot replies
   const msgId = useRef(0);
+  const busy = useRef(false); // blocks double taps on Submit
   const started = useRef(false);
 
   const current = STEPS[step];
@@ -241,44 +242,29 @@ export default function ChatBot() {
     else review(next);
   };
 
-  const submit = async () => {
-    if (status === "sending" || done) return;
-    setStatus("sending");
+  const submit = () => {
+    if (busy.current || status === "done") return; // one tap = one lead
+    busy.current = true;
     // copy to Admin → Lead Inbox
     saveLead("chatbot", { Name: answers.name, Phone: answers.phone, Service: answers.service, "Monthly budget": answers.budget, Duration: answers.duration });
-    try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_ACCESS_KEY,
-          subject: `New Chatbot Lead from ${answers.name}`,
-          from_name: "Cybertricks Media Website (Chatbot)",
-          name: answers.name,
-          phone: answers.phone,
-          service: answers.service,
-          budget: `${answers.budget} (monthly)`,
-          duration: answers.duration,
-          source: "Website Chatbot",
-          page: window.location.href,
-        }),
-      });
-      const data = await res.json();
-      if (!data.success) throw new Error(data.message || "Submission failed");
-
-      setStatus("done");
-      push({ from: "bot", kind: "thanks" });
-    } catch (err) {
-      console.error("Chatbot submission error:", err);
-      setStatus("error");
-      say(
-        ["Oops — that didn't go through 😕 Please tap Submit again, or message us on WhatsApp."],
-        runId.current
-      );
-    }
+    // email via Web3Forms — runs in the background; thank the visitor straight away
+    sendForm({
+      subject: `New Chatbot Lead from ${answers.name}`,
+      from_name: "Cybertricks Media Website (Chatbot)",
+      name: answers.name,
+      phone: answers.phone,
+      service: answers.service,
+      budget: `${answers.budget} (monthly)`,
+      duration: answers.duration,
+      source: "Website Chatbot",
+      page: window.location.href,
+    });
+    setStatus("done");
+    push({ from: "bot", kind: "thanks" });
   };
 
   const restart = () => {
+    busy.current = false;
     runId.current++;
     setMessages([]);
     setAnswers({});

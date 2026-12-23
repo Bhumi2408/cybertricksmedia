@@ -112,6 +112,11 @@ export default function HowToPayPage() {
   const [tab, setTab] = useState("card");
   const [form, setForm] = useState(EMPTY);
   const [loading, setLoading] = useState(false);
+  const paying = useRef(false); // blocks double clicks opening two payment windows
+  const endPaying = () => {
+    paying.current = false;
+    setLoading(false);
+  };
   const [done, setDone] = useState(null);
   const [copied, setCopied] = useState(null);
   const [rzpReady, setRzpReady] = useState(false);
@@ -135,6 +140,8 @@ export default function HowToPayPage() {
       return;
     }
 
+    if (paying.current) return;
+    paying.current = true;
     setLoading(true);
 
     const options = {
@@ -156,7 +163,7 @@ export default function HowToPayPage() {
       },
       theme: { color: "#2B3990" },
       modal: {
-        ondismiss: () => setLoading(false),
+        ondismiss: endPaying,
       },
       handler: async (response) => {
         try {
@@ -171,7 +178,7 @@ export default function HowToPayPage() {
         } catch (err) {
           console.error("Record failed:", err);
         }
-        setLoading(false);
+        endPaying();
         setDone(response.razorpay_payment_id);
         setForm(EMPTY);
         smoothScrollTo(400);
@@ -179,7 +186,7 @@ export default function HowToPayPage() {
     };
 
     const rzp = new window.Razorpay(options);
-    rzp.on("payment.failed", () => setLoading(false));
+    rzp.on("payment.failed", endPaying);
     rzp.open();
   };
 

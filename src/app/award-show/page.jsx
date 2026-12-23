@@ -3,6 +3,7 @@
 import { useRef, useState, forwardRef, useEffect } from "react";
 import Link from "next/link";
 import { saveLead } from "@/app/lib/leads";
+import { sendForm } from "@/app/lib/sendForm";
 import { motion, useInView, AnimatePresence } from "motion/react";
 import {
   ArrowRight,
@@ -930,6 +931,7 @@ const ApplySection = forwardRef(function ApplySection(_props, ref) {
   const [agreeError, setAgreeError] = useState(false);
   const [openField, setOpenField] = useState(null);
   const successRef = useRef(null);
+  const busy = useRef(false); // one click = one application
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const toggleGrowth = (opt) =>
@@ -948,7 +950,7 @@ const ApplySection = forwardRef(function ApplySection(_props, ref) {
     }
   }, [done]);
 
-  const submit = async (e) => {
+  const submit = (e) => {
     e.preventDefault();
 
     if (
@@ -968,6 +970,8 @@ const ApplySection = forwardRef(function ApplySection(_props, ref) {
       return;
     }
 
+    if (busy.current) return;
+    busy.current = true;
     setLoading(true);
     setError("");
     setAgreeError(false);
@@ -1024,26 +1028,12 @@ const ApplySection = forwardRef(function ApplySection(_props, ref) {
       const { access_key: _k, subject: _s, from_name: _f, botcheck: _b, ...leadFields } = payload;
       saveLead("award-show", leadFields);
 
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      if (data.success) {
-        setDone(true);
-      } else {
-        setError("Something went wrong. Please try again or call us.");
-      }
-    } catch {
-      setError("Network error. Please check your connection and try again.");
+      // email via Web3Forms — runs in the background; show the thank-you card straight away
+      sendForm(payload);
+      setDone(true);
     } finally {
       setLoading(false);
+      busy.current = false;
     }
   };
 

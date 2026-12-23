@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ArrowRight,
   Check,
+  Building2,
 } from "lucide-react";
 
 /* Jobs come from the admin panel (/admin/jobs) — see src/app/data/jobs.js for the defaults */
@@ -83,6 +84,22 @@ export default function OpeningsSection({ jobs: JOBS = [], categories = [] }) {
             We&apos;re growing our team. Explore the roles we&apos;re
             currently hiring for and find your place with us.
           </motion.p>
+
+          {/* Work-location note */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: 0.24 }}
+            className="mx-auto mt-7 flex max-w-xl items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-left shadow-[0_14px_34px_-20px_rgba(217,119,6,0.55)]"
+          >
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-amber-400 text-white">
+              <Building2 className="size-4.5" />
+            </span>
+            <p className="text-[14px] leading-relaxed text-amber-900">
+              <strong className="font-extrabold">Please note:</strong> all roles are <strong className="font-extrabold">on-site (work from office)</strong>.
+              Remote / work-from-home is not available. <strong className="font-extrabold">Preferred location: Delhi.</strong>
+            </p>
+          </motion.div>
         </div>
 
         {/* Filters */}

@@ -4,9 +4,11 @@ import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { saveLead } from "@/app/lib/leads";
+import { sendForm, tooFast, tooManyLinks } from "@/app/lib/sendForm";
+import HCaptcha from "@/app/components/forms/HCaptcha";
 import { motion, useInView, AnimatePresence } from "motion/react";
 import {
-  ArrowRight, ChevronRight, Send, Check, MapPin, Clock,
+  ArrowRight, ChevronRight, Send, Check, MapPin, Clock, Loader2,
   MessageSquare, Sparkles, Copy, ShieldCheck, Zap, Building2,
 } from "lucide-react";
 
@@ -22,8 +24,7 @@ config.autoAddCss = false;
 /* ================= CONFIG ================= */
 const UPI_ID = "cybertricksmedi101500.rzp@rxairtel";
 
-const WEB3FORMS_ACCESS_KEY = "75064bc8-0384-4b3b-9da8-d29f46f65e7b";
-const THANK_YOU_PAGE = "/thank-you";
+const THANK_YOU_PAGE = "/thank-you?type=contact";
 
 /* Phone, email, WhatsApp, address, map → managed from the admin panel (/admin/contact) */
 const contactValues = (c) => ({
@@ -121,7 +122,15 @@ export default function ContactPage() {
     name: "", company: "", email: "", phone: "",
     service: "", budget: "", message: "",
   });
-  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [captcha, setCaptcha] = useState("");
+  const [formError, setFormError] = useState("");
+  const busy = useRef(false);
+  const honeypot = useRef(null);
+  const startedAt = useRef(0);
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
   const [copied, setCopied] = useState(false);
   const [time, setTime] = useState("");
 
@@ -179,22 +188,24 @@ useEffect(() => {
   ).length;
   const progress = Math.round((filled / 6) * 100);
 
-  const submit = async (e) => {
-  e.preventDefault();
+  const submit = (e) => {
+    e.preventDefault();
+    if (busy.current) return; // one click = one entry
+    if (!captcha) {
+      setFormError("Please tick the “I am human” box before sending.");
+      return;
+    }
+    busy.current = true;
+    setSending(true);
+    setFormError("");
 
-  // copy to Admin → Lead Inbox
-  saveLead("contact", { Name: form.name, Company: form.company, Email: form.email, Phone: form.phone, Service: form.service, Budget: form.budget, Message: form.message });
-
-  try {
-    const response = await fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({
-        access_key: WEB3FORMS_ACCESS_KEY,
-
+    // bots: hidden box ticked, filled in under 3 s, or message full of links → skip silently
+    const spam = honeypot.current?.checked || tooFast(startedAt.current) || tooManyLinks(form.message);
+    if (!spam) {
+      // copy to Admin → Lead Inbox
+      saveLead("contact", { Name: form.name, Company: form.company, Email: form.email, Phone: form.phone, Service: form.service, Budget: form.budget, Message: form.message });
+      // email via Web3Forms — runs in the background, no waiting
+      sendForm({
         name: form.name,
         company: form.company,
         email: form.email,
@@ -202,27 +213,13 @@ useEffect(() => {
         service: form.service,
         budget: form.budget,
         message: form.message,
-
         subject: `New Project Brief from ${form.name}`,
         from_name: "Cybertricks Media Website",
-
-        redirect: `${window.location.origin}${THANK_YOU_PAGE}`,
-      }),
-    });
-
-    const result = await response.json();
-
-    if (result.success) {
-      router.push(THANK_YOU_PAGE);
-    } else {
-      console.error("Web3Forms Error:", result);
-      alert("Something went wrong while submitting the form. Please try again.");
+        "h-captcha-response": captcha,
+      });
     }
-  } catch (error) {
-    console.error("Submission Error:", error);
-    alert("Unable to submit the form. Please check your internet connection and try again.");
-  }
-};
+    router.push(THANK_YOU_PAGE);
+  };
 
   const copyUpi = () => {
     navigator.clipboard?.writeText(UPI_ID);
@@ -623,25 +620,19 @@ useEffect(() => {
                   className={`${input} resize-none`}
                 />
 
-                <button type="submit" className="btn-shine w-full justify-center">
+                {/* honeypot: hidden from people, bots tick it */}
+                <input ref={honeypot} type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+
+                <HCaptcha onToken={(t) => { setCaptcha(t); if (t) setFormError(""); }} />
+
+                <button type="submit" disabled={sending} className="btn-shine w-full justify-center disabled:cursor-not-allowed disabled:opacity-70">
                   <span className="btn-shine-text">
-                    {sent ? "Brief Received!" : "Send Project Brief"}
-                    {sent ? <Check className="size-4" /> : <Send className="size-4" />}
+                    {sending ? "Sending…" : "Send Project Brief"}
+                    {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
                   </span>
                 </button>
 
-                <AnimatePresence>
-                  {sent && (
-                    <motion.p
-                      initial={{ opacity: 0, y: -8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      className="text-center text-[13.5px] font-medium text-green-600"
-                    >
-                      Thanks! We&apos;ll get back to you within 4 working hours.
-                    </motion.p>
-                  )}
-                </AnimatePresence>
+                {formError && <p className="text-center text-[13.5px] font-medium text-accent-600">{formError}</p>}
               </form>
             </motion.div>
 

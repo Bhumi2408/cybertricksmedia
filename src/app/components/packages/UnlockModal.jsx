@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { lockScroll } from "@/app/components/layout/scroll";
 import { saveLead } from "@/app/lib/leads";
+import { sendForm } from "@/app/lib/sendForm";
 import { CheckCircle2, FileText, Loader2, Mail, Phone, Send, User, X } from "lucide-react";
 
-const WEB3FORMS_ACCESS_KEY = "75064bc8-0384-4b3b-9da8-d29f46f65e7b";
 const EMPTY = { name: "", email: "", phone: "" };
 
 function Field({ Icon, label, error, inputRef, ...props }) {
@@ -34,9 +34,11 @@ export default function UnlockModal({ open, onClose, context, plan = null }) {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | sending | done | error
   const firstInput = useRef(null);
+  const busy = useRef(false);
 
   // Closing also resets the form state for next time
   const close = useCallback(() => {
+    busy.current = false;
     setStatus("idle");
     setErrors({});
     onClose();
@@ -71,44 +73,33 @@ export default function UnlockModal({ open, onClose, context, plan = null }) {
     return Object.keys(er).length === 0;
   };
 
-  const submit = async (e) => {
+  const submit = (e) => {
     e.preventDefault();
-    if (!validate() || status === "sending") return;
-    setStatus("sending");
+    if (busy.current || !validate()) return; // one click = one lead
+    busy.current = true;
     // copy to Admin → Lead Inbox
     saveLead(isQuote ? "package-quote" : "package-unlock", {
       Name: form.name.trim(), Email: form.email.trim(), Phone: form.phone.trim(), "Package family": context, ...(isQuote && { Plan: plan.name }),
     });
-    try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_ACCESS_KEY,
-          subject: isQuote
-            ? `Quote Request: ${context} — ${plan.name} — ${form.name.trim()}`
-            : `Package Details Request: ${context} — ${form.name.trim()}`,
-          from_name: "Cybertricks Media Website",
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-          package_family: context,
-          ...(isQuote && { package_plan: plan.name }),
-          message: isQuote
-            ? `Requested a quote for "${plan.name}" (${context}) from the Our Packages page.`
-            : `Requested the full package details for ${context} from the Our Packages page. The comparison table stays locked — please call and brief them.`,
-          page: "/our-packages",
-        }),
-      });
-      const result = await res.json();
-      if (!result.success) throw new Error(result.message || "Submission failed");
-      setStatus("done");
-      setForm(EMPTY);
-      setTimeout(close, 2600);
-    } catch (err) {
-      console.error("Unlock form error:", err);
-      setStatus("error");
-    }
+    // email via Web3Forms — runs in the background; show "Request Sent!" straight away
+    sendForm({
+      subject: isQuote
+        ? `Quote Request: ${context} — ${plan.name} — ${form.name.trim()}`
+        : `Package Details Request: ${context} — ${form.name.trim()}`,
+      from_name: "Cybertricks Media Website",
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      package_family: context,
+      ...(isQuote && { package_plan: plan.name }),
+      message: isQuote
+        ? `Requested a quote for "${plan.name}" (${context}) from the Our Packages page.`
+        : `Requested the full package details for ${context} from the Our Packages page. The comparison table stays locked — please call and brief them.`,
+      page: "/our-packages",
+    });
+    setStatus("done");
+    setForm(EMPTY);
+    setTimeout(close, 2600);
   };
 
   return (
